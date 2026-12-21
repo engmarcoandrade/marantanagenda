@@ -608,8 +608,10 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
    da paleta no topo; fica salvo no Sheets. Requer o Code.gs novo (senha e estilo).
    V1.16 (21/12/2026): layout mais compacto — topo, formulário de nova tarefa e cabeçalho
    da lista ocupam bem menos altura; o formulário cabe numa linha só. Só HTML.
+   V1.16.1 (21/12/2026): quando o Apps Script publicado é antigo, o erro explica que falta
+   publicar o Code.gs novo, em vez de só "Erro ao salvar".
    ============================================================ */
-const VERSAO = 'V1.16';
+const VERSAO = 'V1.16.1';
 const VERSAO_DATA = '21/12/2026';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
@@ -681,6 +683,8 @@ async function api(acao, dados = {}) {
       if (!$('#app').hidden) bloquear('A senha passou a ser exigida ou foi alterada. Entre novamente.');
       throw new Error('Senha incorreta.');
     }
+    if (/^Ação desconhecida/.test(j.erro || ''))
+      throw new Error('O Apps Script publicado ainda é a versão antiga, sem esta função. Cole o Code.gs novo e publique em Implantar > Gerenciar implantações > lápis > Versão: "Nova versão".');
     throw new Error(j.erro || 'Erro desconhecido.');
   }
   return j.dados;
