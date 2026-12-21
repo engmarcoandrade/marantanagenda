@@ -274,6 +274,41 @@ body.privado .protegido:not(.revelado) .veu{display:flex;position:absolute;inset
   .card .tag-cat,.card .card-desc{display:none}
   .detalhe{padding-left:16px}
 }
+
+/* ══ COMPACTO (V1.16): menos espaço no topo, no formulário e no cabeçalho da lista,
+   para as tarefas aparecerem logo na primeira tela. Vale para os 4 estilos. ══ */
+.topo-in{padding:7px 24px;gap:10px}
+.marca{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.marca h1{font-size:19px}
+.marca #hoje{font-size:12.5px}
+.btn-ic{width:34px;height:34px;border-radius:8px}
+.btn-ic .ic{width:17px;height:17px}
+.aba{padding:6px 9px 6px}
+main.conteudo{padding-top:12px}
+.nova{padding:10px;gap:8px}
+.nova-linha{gap:8px;flex-wrap:nowrap}
+.campo-titulo{flex:1 1 200px;min-width:160px}
+.nova-linha input,.nova-linha select{padding:7px 10px}
+.btn-det,.chk-prio,.chk-destaque,.chk-recorrente{padding:6px 10px;font-size:14px}
+.nova-linha .btn{padding:7px 14px}
+.painel{margin-top:12px;padding:12px 16px 16px}
+.painel .barra-lista{margin:0 0 10px}
+.titulo-aba h2{font-size:17px}
+.titulo-aba h2 .ic{width:19px;height:19px}
+.titulo-aba #resumo{font-size:12.5px}
+.busca input{padding-top:7px;padding-bottom:7px}
+.btn-mini{padding:6px 10px}
+.lista-cab{padding-top:7px;padding-bottom:7px}
+@media (max-width:1060px){ .nova-linha{flex-wrap:wrap} }
+@media (max-width:1060px){ .btn-det span,.chk-prio span,.chk-destaque span,.chk-recorrente span{display:none} .nova-linha{flex-wrap:nowrap} .campo-titulo{flex:1 1 140px;min-width:120px} }
+@media (max-width:680px){
+  .nova-linha{flex-wrap:wrap} .campo-titulo{flex:1 1 100%} .marca #hoje{display:none}
+  .nova-linha .btn span,.btn-mini span{display:none}
+  .nova-linha .btn{padding:7px 12px}
+  .busca{flex:1 1 0} .barra-dir{flex-wrap:nowrap}
+  .painel .barra-lista{gap:8px}
+}
+
 /* ══════════════════════════════════════════════════════════════
    ESTILOS VISUAIS (V1.15) — os mesmos 4 do Controle de Gastos:
    Padrão, Planilha (jeito Excel), Windows e Grafite. Escolhidos em
@@ -338,13 +373,13 @@ html[data-estilo="grafite"]:not([data-theme="dark"]){
 html[data-estilo="grafite"] :is(.painel,.nova){border-color:transparent;border-radius:6px}
 html[data-estilo="grafite"] .lista-box{border-color:transparent;border-radius:0}
 html[data-estilo="grafite"] .lista-cab{background:transparent;border-bottom:2px solid var(--tit);color:var(--tit)}
-html[data-estilo="grafite"] .card{min-height:46px}
+html[data-estilo="grafite"] .card{min-height:42px}
 html[data-estilo="grafite"] .card-linha{font-size:14.5px}
 html[data-estilo="grafite"] .titulo-aba h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
 html[data-estilo="grafite"] .titulo-aba h2 .ic{width:16px;height:16px}
 html[data-estilo="grafite"] :is(.btn,.btn-ic,.btn-mini,.btn-det,.chk-prio,.chk-destaque,.chk-recorrente,input,select,textarea){border-radius:6px}
 html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
-@media (min-width:681px){ html[data-estilo="grafite"] .painel{padding:24px 26px 26px} }
+
 
 /* ── Seletor de estilo (Configurações) ── */
 .estilo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -444,7 +479,7 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
         <label class="chk-prio"><input type="checkbox" id="novaPrio"><svg class="ic"><use href="#i-star"/></svg><span>Prioritária</span></label>
         <label class="chk-destaque"><input type="checkbox" id="novaDestaque"><svg class="ic"><use href="#i-flag"/></svg><span>Destaque</span></label>
         <label class="chk-recorrente" title="Repetir esta tarefa automaticamente"><input type="checkbox" id="novaRec"><svg class="ic"><use href="#i-repeat"/></svg><span>Recorrente</span></label>
-        <button class="btn btn-prim" type="submit"><svg class="ic"><use href="#i-plus"/></svg>Adicionar</button>
+        <button class="btn btn-prim" type="submit"><svg class="ic"><use href="#i-plus"/></svg><span>Adicionar</span></button>
       </div>
       <textarea id="novaDesc" placeholder="Detalhes (opcional) — Ctrl+Enter adiciona" rows="1"></textarea>
       <div class="nova-rec" id="novaRecWrap" hidden>
@@ -571,8 +606,10 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
    V1.15 (21/12/2026): estilos visuais iguais aos do Controle de Gastos — Padrão, Planilha
    (jeito Excel), Windows e Grafite. Escolha na engrenagem (Configurações) ou no botão
    da paleta no topo; fica salvo no Sheets. Requer o Code.gs novo (senha e estilo).
+   V1.16 (21/12/2026): layout mais compacto — topo, formulário de nova tarefa e cabeçalho
+   da lista ocupam bem menos altura; o formulário cabe numa linha só. Só HTML.
    ============================================================ */
-const VERSAO = 'V1.15';
+const VERSAO = 'V1.16';
 const VERSAO_DATA = '21/12/2026';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
@@ -820,8 +857,8 @@ function renderCabecalho() {
   $('#gerCat').innerHTML =
     `<button class="btn-mini" data-cat="mover-esq" type="button" title="Mover aba para a esquerda" ${idx <= 0 ? 'disabled' : ''}>${ic('arrL')}</button>
      <button class="btn-mini" data-cat="mover-dir" type="button" title="Mover aba para a direita" ${idx < 0 || idx >= S.categorias.length - 1 ? 'disabled' : ''}>${ic('arrR')}</button>
-     <button class="btn-mini" data-cat="renomear" type="button">${ic('edit')}Renomear</button>
-     <button class="btn-mini perigo" data-cat="excluir" type="button">${ic('trash')}Excluir categoria</button>`;
+     <button class="btn-mini" data-cat="renomear" type="button">${ic('edit')}<span>Renomear</span></button>
+     <button class="btn-mini perigo" data-cat="excluir" type="button">${ic('trash')}<span>Excluir categoria</span></button>`;
 }
 
 function renderLista() {
