@@ -2,8 +2,12 @@
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenda V1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<title>Agenda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -218,8 +222,10 @@ main.conteudo{max-width:1100px;margin:0 auto;padding:22px 24px 80px}
 .toggle-done .ic{transition:transform .2s;transform:rotate(-90deg)}
 .toggle-done[aria-expanded="true"] .ic{transform:none}
 @media (hover:none){
-  .card-acoes{display:flex}
-  .card-data{display:none}
+  /* No toque: a linha mostra só a tarefa e a data; tocar na tarefa abre os detalhes e os botões. */
+  .card-acoes{display:none}
+  .item.aberto .card-acoes{display:flex}
+  .item.aberto .card-data{display:none}
 }
 
 /* Modo privado */
@@ -307,6 +313,32 @@ main.conteudo{padding-top:12px}
   .nova-linha .btn{padding:7px 12px}
   .busca{flex:1 1 0} .barra-dir{flex-wrap:nowrap}
   .painel .barra-lista{gap:8px}
+}
+
+
+/* ══ CELULAR (V1.17): zoom com dois dedos liberado, alvos de toque maiores,
+   campos com 16px (o iPhone não dá zoom sozinho ao tocar no campo). ══ */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+.fonte-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fonte-cfg strong{min-width:48px;text-align:center}
+@media (max-width:680px){
+  input,select,textarea{font-size:16px}
+  .card{min-height:48px;gap:6px}
+  .prio-chk,.destaque-chk{padding:10px 6px}
+  .estrela .ic{width:21px;height:21px}
+  .bandeira .ic{width:19px;height:19px}
+  .card-linha{font-size:15px}
+  .btn-acao{width:40px;height:40px}
+  .card-data{min-width:0;font-size:12px}
+  .lista-cab .c-data{min-width:0}
+  .lista-cab .c-estrela{width:64px}
+  .detalhe{font-size:14.5px}
+  .modal-fundo{align-items:end;padding:0}
+  .modal{max-width:none;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .modal-botoes .btn{flex:1;justify-content:center;padding:12px}
+  #toasts{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .estilo-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .estilo-op small{display:none}
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -610,8 +642,12 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
    da lista ocupam bem menos altura; o formulário cabe numa linha só. Só HTML.
    V1.16.1 (21/12/2026): quando o Apps Script publicado é antigo, o erro explica que falta
    publicar o Code.gs novo, em vez de só "Erro ao salvar".
+   V1.17 (21/12/2026): celular — zoom com dois dedos liberado; "Tamanho da letra" (A− / A+)
+   em Configurações, salvo no Sheets; botões maiores para o dedo; na lista, tocar na tarefa
+   mostra os botões (editar, concluir, excluir); janelas abrem de baixo, como app.
+   Requer o Code.gs novo (para salvar o tamanho da letra).
    ============================================================ */
-const VERSAO = 'V1.16.1';
+const VERSAO = 'V1.17';
 const VERSAO_DATA = '21/12/2026';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
@@ -819,6 +855,7 @@ function aplicarCarga(d) {
   S.exigeSenha = d.exigeSenha !== false; // servidor antigo (sem o campo) = exige
   $('#btnBloquear').hidden = !S.exigeSenha;
   aplicarEstilo(S.config.estilo, false);
+  aplicarFonte(S.config.fonte);
   aplicarTema(S.config.tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   S.privado = S.config.privado === '1';
   aplicarPrivado();
@@ -1364,16 +1401,48 @@ function renderEstilos() {
 }
 $('#btnEstilo').onclick = proximoEstilo;
 
+/* Tamanho da letra (como no Controle de Gastos): aumenta/diminui tudo junto; salvo no Sheets. */
+const FONTE_NIVEIS = [80, 90, 100, 110, 120, 130, 140, 150];
+function aplicarFonte(v) {
+  v = FONTE_NIVEIS.includes(Number(v)) ? Number(v) : 100;
+  document.documentElement.style.zoom = v === 100 ? '' : String(v / 100);
+  S.config.fonte = String(v);
+  const at = $('#fonteAtual'); if (at) at.textContent = v + '%';
+  const k = FONTE_NIVEIS.indexOf(v);
+  if ($('#btnFonteMenos')) { $('#btnFonteMenos').disabled = k <= 0; $('#btnFonteMais').disabled = k >= FONTE_NIVEIS.length - 1; }
+  return v;
+}
+function mudarFonte(dir) {
+  const atual = Number(S.config.fonte) || 100;
+  let v = 100;
+  if (dir) { const k = FONTE_NIVEIS.indexOf(atual) + dir; if (k < 0 || k >= FONTE_NIVEIS.length) return; v = FONTE_NIVEIS[k]; }
+  aplicarFonte(v);
+  api('setConfig', { chave: 'fonte', valor: String(v) })
+    .catch(() => toast('O tamanho foi aplicado, mas não ficou salvo na planilha. Atualize o Code.gs.', 'erro'));
+}
+
 /* Configurações (engrenagem): aparência + URL do Apps Script */
 async function abrirConfiguracoes() {
   const pOk = modal({ titulo: 'Configurações', ok: 'Salvar', cancelar: 'Fechar', html: `
     <p class="cfg-secao">Aparência</p>
     <p class="mut" style="font-size:13px">Escolha o estilo visual. Muda na hora e fica salvo na planilha, para todos os seus aparelhos. Também dá para trocar pelo botão da paleta no topo; o botão da lua continua alternando claro e escuro.</p>
     <div class="estilo-grid" id="estiloGrid"></div>
+    <p class="cfg-secao" style="margin-top:10px">Tamanho da letra</p>
+    <div class="fonte-cfg">
+      <button class="btn btn-sec" type="button" id="btnFonteMenos">A−</button>
+      <strong id="fonteAtual">100%</strong>
+      <button class="btn btn-sec" type="button" id="btnFonteMais">A+</button>
+      <button class="btn btn-sec" type="button" id="btnFonteNormal">Normal</button>
+    </div>
+    <p class="mut" style="font-size:13px">Aumenta ou diminui tudo na tela de uma vez. Fica salvo na planilha. No celular, também dá para aproximar com dois dedos.</p>
     <p class="cfg-secao" style="margin-top:10px">URL do Apps Script</p>
     <p class="mut" style="font-size:13px">Já está gravada no código do app. Só troque se tiver criado uma <b>nova implantação</b>; vale até fechar a página (para ficar definitiva, a URL nova precisa ir para o código).</p>
     <label class="campo">URL<input id="mUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(API_URL)}"></label>` });
   renderEstilos();
+  aplicarFonte(S.config.fonte);
+  $('#btnFonteMenos').onclick = () => mudarFonte(-1);
+  $('#btnFonteMais').onclick = () => mudarFonte(1);
+  $('#btnFonteNormal').onclick = () => mudarFonte(0);
   $('#estiloGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-estilo-op]');
     if (b) aplicarEstilo(b.dataset.estiloOp, true);
