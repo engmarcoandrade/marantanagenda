@@ -662,8 +662,9 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
    falha passageira; o aviso "Erro ao salvar" mostra o motivo ao toque; o app reconhece Apps Script
    desatualizado e ensina a corrigir; a URL colada é testada antes; restaurar traz as recorrências.
    Requer o Code.gs 2.0.
+   V1.18.1 (21/12/2026): URL fixa atualizada para a nova implantação (a anterior deixou de existir).
    ============================================================ */
-const VERSAO = 'V1.18';
+const VERSAO = 'V1.18.1';
 const VERSAO_DATA = '21/12/2026';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
@@ -675,7 +676,7 @@ document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERS
    DICA: ao alterar o Code.gs, use Implantar > Gerenciar implantações > lápis >
    Versão: "Nova versão" > Implantar. Assim a URL NÃO muda nunca.
    ("Nova implantação" é que gera uma URL diferente.) */
-const API_URL_FIXA = 'https://script.google.com/macros/s/AKfycbyGLIFzyz2Wh2K3rxPRAm70KeEJyMNoBaESadhXVK219WoBT-cTTSj_vAtsOqQYpV6Drg/exec';
+const API_URL_FIXA = 'https://script.google.com/macros/s/AKfycbye8qGonirGWCaWTLxAzI67YRZyk4q9td-AXJ945qPFcDB9H0wzeIUUbE0uZPDIM3809A/exec';
 const RE_URL = /^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/;
 let API_URL = API_URL_FIXA;
 
