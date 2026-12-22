@@ -427,6 +427,14 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
 .estilo-prev u s{border:1px solid #c8c8c8;background:#fff;text-decoration:none}
 .cfg-secao{margin:4px 0 0;font-weight:700;color:var(--txt)}
 .modal{max-height:calc(100vh - 32px);overflow-y:auto}
+/* ── Situação do servidor (V1.18) ── */
+button.sync{border:none;background:none;font-family:inherit;cursor:default}
+button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.aviso-srv{max-width:1100px;margin:10px auto 0;padding:0 24px}
+.aviso-srv>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border:2px solid var(--acc);border-radius:10px;background:var(--acc-soft);color:var(--txt);font-size:14px}
+.aviso-srv span{flex:1 1 260px}
+.passos{margin:4px 0;padding-left:22px;display:grid;gap:6px;font-size:14px}
+@media (max-width:680px){ .aviso-srv{padding:0 16px} }
 </style>
 </head>
 <body>
@@ -483,7 +491,7 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
         <span id="hoje" class="mut"></span>
       </div>
       <div class="acoes-topo">
-        <span id="sync" class="sync" aria-live="polite"></span>
+        <button id="sync" class="sync" type="button" aria-live="polite"></button>
         <button class="btn-ic" id="btnPrivado" type="button" aria-pressed="false" title="Modo privado — atalho P"></button>
         <button class="btn-ic" id="btnEstilo" type="button" title="Trocar o estilo visual (Padrão, Planilha, Windows, Grafite)"><svg class="ic"><use href="#i-paleta"/></svg></button>
         <button class="btn-ic" id="btnTema" type="button" title="Alternar claro / escuro"></button>
@@ -498,6 +506,10 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
     </div>
     <nav class="abas" id="abas" aria-label="Categorias"></nav>
   </header>
+  <div class="aviso-srv" id="avisoSrv" hidden><div>
+    <span><b>O Apps Script publicado está desatualizado.</b> Por isso senha, estilo e outros ajustes podem não ser salvos.</span>
+    <button class="btn btn-prim" id="btnAjudaSrv" type="button">Como resolver</button>
+  </div></div>
 
   <main class="conteudo">
     <form class="nova" id="formNova">
@@ -646,8 +658,12 @@ html[data-estilo="grafite"] .aba.ativa{border-bottom-color:var(--acc)}
    em Configurações, salvo no Sheets; botões maiores para o dedo; na lista, tocar na tarefa
    mostra os botões (editar, concluir, excluir); janelas abrem de baixo, como app.
    Requer o Code.gs novo (para salvar o tamanho da letra).
+   V1.18 (21/12/2026): revisão geral do salvamento — pedidos em fila; nova tentativa automática em
+   falha passageira; o aviso "Erro ao salvar" mostra o motivo ao toque; o app reconhece Apps Script
+   desatualizado e ensina a corrigir; a URL colada é testada antes; restaurar traz as recorrências.
+   Requer o Code.gs 2.0.
    ============================================================ */
-const VERSAO = 'V1.17';
+const VERSAO = 'V1.18';
 const VERSAO_DATA = '21/12/2026';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
@@ -667,7 +683,8 @@ let API_URL = API_URL_FIXA;
 const PRIO = '__prio';
 const TODAS = '__todas'; /* aba que reúne todas as tarefas, de todas as categorias */
 let SENHA = null;
-const S = { exigeSenha: true, categorias: [], tarefas: [], recorrencias: [], config: {}, aba: PRIO, busca: '', verConcluidas: false, privado: false, abertas: new Set() };
+const API_MINIMA = 2; /* versão do Code.gs que este app espera */
+const S = { api: 0, versaoSrv: '', exigeSenha: true, categorias: [], tarefas: [], recorrencias: [], config: {}, aba: PRIO, busca: '', verConcluidas: false, privado: false, abertas: new Set() };
 const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
 const $ = s => document.querySelector(s);
@@ -698,39 +715,105 @@ function fmtRel(s) {
 }
 
 /* ---------------- Comunicação com o Sheets ---------------- */
-async function api(acao, dados = {}) {
+/* Os pedidos saem em fila, um de cada vez e na ordem dos cliques. (Antes iam todos juntos: marcar a
+   estrela de uma tarefa recém-criada podia chegar antes da criação e dava "Erro ao salvar".) */
+let fila = Promise.resolve(), ultimoErro = '';
+function api(acao, dados = {}) {
+  const senha = SENHA;
+  const p = fila.then(() => enviar(acao, dados, senha));
+  fila = p.catch(() => {});
+  return p.catch(e => { ultimoErro = e.message; throw e; });
+}
+/* Falhas passageiras do Google são repetidas sozinhas, só em ações que podem ser repetidas sem duplicar nada. */
+const SEM_REPETIR = ['restaurar', 'trocarSenha', 'definirExigeSenha'];
+const podeRepetir = acao => !SEM_REPETIR.includes(acao) && (S.api >= 2 || !/^add/.test(acao));
+async function enviar(acao, dados, senha) {
+  for (let tentativa = 0; ; tentativa++) {
+    try { return await enviarUma(acao, dados, senha); }
+    catch (e) {
+      if (!e.passageiro || tentativa >= 2 || !podeRepetir(acao)) throw e;
+      await new Promise(r => setTimeout(r, tentativa ? 4000 : 1500));
+    }
+  }
+}
+const falha = (msg, passageiro) => Object.assign(new Error(msg), { passageiro });
+async function enviarUma(acao, dados, senha) {
   if (!API_URL) throw new Error('Cole a URL do Apps Script.');
-  let r;
+  let r, j;
   try {
     r = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ acao, dados, senha: SENHA })
+      body: JSON.stringify({ acao, dados, senha })
     });
   } catch (e) {
-    throw new Error('Sem conexão com a planilha. Verifique a internet.');
+    throw falha(navigator.onLine === false ? 'Sem internet. A alteração não foi salva.' :
+      'O Google não respondeu ao pedido. Se acontecer sempre, confira no Apps Script se a implantação está com "Quem pode acessar: Qualquer pessoa" e se o acesso foi autorizado.', true);
   }
-  if (!r.ok) throw new Error('Falha de conexão com a planilha (' + r.status + ').');
-  let j;
-  try { j = await r.json(); } catch (e) { throw new Error('Resposta inválida do servidor. Confira a implantação do Apps Script.'); }
+  if (!r.ok) throw falha('Falha de conexão com a planilha (' + r.status + ').', true);
+  try { j = await r.json(); } catch (e) { throw falha('O Google devolveu uma página de erro em vez dos dados. Confira se o Apps Script foi salvo sem erros, autorizado e publicado.', true); }
   if (!j.ok) {
-    if (j.erro === 'SENHA') {
+    const erro = j.erro || 'Erro desconhecido.';
+    if (erro === 'SENHA') {
       S.exigeSenha = true;
       if (!$('#app').hidden) bloquear('A senha passou a ser exigida ou foi alterada. Entre novamente.');
       throw new Error('Senha incorreta.');
     }
-    if (/^Ação desconhecida/.test(j.erro || ''))
-      throw new Error('O Apps Script publicado ainda é a versão antiga, sem esta função. Cole o Code.gs novo e publique em Implantar > Gerenciar implantações > lápis > Versão: "Nova versão".');
-    throw new Error(j.erro || 'Erro desconhecido.');
+    if (/^Ação desconhecida|^Configuração não permitida/.test(erro)) {
+      S.api = 1; mostrarAvisoServidor();
+      throw new Error('O Apps Script publicado é uma versão antiga, sem esta função. Toque em "Como resolver".');
+    }
+    throw falha(erro, /^Servidor ocupado/.test(erro));
   }
   return j.dados;
 }
+
+/* ---------------- Versão do servidor ---------------- */
+function mostrarAvisoServidor() { $('#avisoSrv').hidden = S.api >= API_MINIMA; }
+async function consultarServidor(url) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+    const j = await r.json();
+    if (j.app !== 'agenda') throw new Error('não é a Agenda');
+    return j;
+  } finally { clearTimeout(tm); }
+}
+/* Testa a URL antes de trocar; assim nunca se troca uma que funciona por uma que não funciona. */
+async function trocarUrl(u) {
+  if (!urlValida(u)) return false;
+  toast('Testando a URL…');
+  let j;
+  try { j = await consultarServidor(u); }
+  catch (e) { toast('Essa URL não respondeu como a Agenda. Continuo usando a anterior. Confira se está publicada para "Qualquer pessoa".', 'erro'); return false; }
+  API_URL = u;
+  if (!((j.api || 1) >= API_MINIMA)) toast('A URL funciona, mas também está com o código antigo.', 'erro');
+  else toast('URL certa: servidor ' + j.versao + '. Para não precisar colar de novo, mande esta URL para o Claude gravar no app.');
+  return true;
+}
+async function ajudaServidor() {
+  const ok = await modal({ titulo: 'Atualizar o Apps Script', ok: 'Testar esta URL', cancelar: 'Fechar', html: `
+    <ol class="passos">
+      <li>No Apps Script, apague tudo, cole o <b>Code.gs</b> novo e salve (Ctrl+S).</li>
+      <li>Abra <b>Implantar → Gerenciar implantações</b> e clique no <b>lápis</b>.</li>
+      <li>Em <b>Versão</b>, escolha <b>Nova versão</b> e clique em <b>Implantar</b>.</li>
+      <li>Compare a URL que aparece lá com a de baixo. <b>Se for diferente</b>, é por isso que nada muda: cole a de lá aqui.</li>
+    </ol>
+    <label class="campo">URL que o app está usando<input id="mUrl" value="${esc(API_URL)}"></label>` });
+  if (ok && await trocarUrl($('#mUrl').value.trim())) verificarAcesso();
+}
+$('#btnAjudaSrv').onclick = ajudaServidor;
+$('#sync').onclick = async () => {
+  if (!$('#sync').classList.contains('erro')) return;
+  await modal({ titulo: 'O que não foi salvo', ok: 'Entendi', cancelar: 'Fechar', html: `<p>${esc(ultimoErro || 'Erro desconhecido.')}</p><p class="mut" style="font-size:13px">A última alteração foi desfeita na tela. As outras tarefas não foram afetadas.</p>` });
+  $('#sync').className = 'sync'; $('#sync').textContent = '';
+};
 
 let pend = 0, syncTmr;
 function sync(delta, erro) {
   pend = Math.max(0, pend + delta);
   const el = $('#sync'); clearTimeout(syncTmr);
-  if (erro) { el.className = 'sync erro'; el.textContent = 'Erro ao salvar'; return; }
+  if (erro) { el.className = 'sync erro'; el.textContent = 'Erro ao salvar — ver motivo'; return; }
   if (pend > 0) { el.className = 'sync salvando'; el.textContent = 'Salvando…'; }
   else { el.className = 'sync'; el.textContent = 'Salvo'; syncTmr = setTimeout(() => { el.textContent = ''; }, 2500); }
 }
@@ -750,7 +833,8 @@ async function executar(acao, dados, aplicar, desfazer) {
 function substituir(r) {
   if (!r || !r.id) return;
   const i = S.tarefas.findIndex(x => x.id === r.id);
-  if (i >= 0) { S.tarefas[i] = r; render(); }
+  /* mantém o mesmo objeto (o "desfazer" depende dele) e não atropela cliques ainda na fila */
+  if (i >= 0 && pend === 0) { Object.assign(S.tarefas[i], r); render(); }
 }
 
 /* ---------------- Configuração da URL do Apps Script ---------------- */
@@ -763,9 +847,7 @@ async function configurarUrl() {
   });
   if (!ok) return false;
   const u = $('#mUrl').value.trim();
-  if (!urlValida(u)) return false;
-  API_URL = u;
-  return true;
+  return trocarUrl(u);
 }
 function urlValida(u) {
   if (!u) { toast('Cole a URL do Apps Script.', 'erro'); return false; }
@@ -811,13 +893,10 @@ async function verificarAcesso(msgErro) {
   let exige = true, falhou = false;
   if (API_URL) {
     card.classList.add('verificando');
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
     try {
-      const r = await fetch(API_URL, { cache: 'no-store', signal: ctl.signal });
-      const j = await r.json();
+      const j = await consultarServidor(API_URL);
       exige = j.exigeSenha !== false; // servidor antigo (sem o campo) = exige
     } catch (e) { falhou = true; }
-    clearTimeout(tm);
     card.classList.remove('verificando');
   }
   if (!exige) {
@@ -848,6 +927,8 @@ function bloquear(msg) {
 $('#btnBloquear').onclick = () => bloquear();
 
 function aplicarCarga(d) {
+  S.api = Number(d.api) || 1; S.versaoSrv = d.versao || 'antiga';
+  mostrarAvisoServidor();
   S.categorias = d.categorias || [];
   S.tarefas = d.tarefas || [];
   S.recorrencias = d.recorrencias || [];
@@ -1123,7 +1204,7 @@ async function formRecorrencia(r) {
   sync(+1);
   try {
     const acao = editando ? 'editarRecorrencia' : 'addRecorrencia';
-    const payload = editando ? Object.assign({ id: r.id }, dados) : dados;
+    const payload = editando ? Object.assign({ id: r.id }, dados) : Object.assign({ id: novoId('r') }, dados);
     const novo = await api(acao, payload);
     if (editando) { const i = S.recorrencias.findIndex(x => x.id === r.id); if (i >= 0) S.recorrencias[i] = novo; }
     else S.recorrencias.push(novo);
@@ -1197,7 +1278,7 @@ $('#novaRec').addEventListener('change', atualizarRecNova);
 ['#nTipo', '#nDiaSemana', '#nDiaMes'].forEach(id => $(id).addEventListener('input', atualizarRecNova));
 
 async function criarRecorrenciaDaTarefa(t, rec) {
-  const dados = { titulo: t.titulo, descricao: t.descricao, categoriaId: t.categoriaId, prioritaria: t.prioritaria, destaque: t.destaque,
+  const dados = { id: novoId('r'), titulo: t.titulo, descricao: t.descricao, categoriaId: t.categoriaId, prioritaria: t.prioritaria, destaque: t.destaque,
     tipo: rec.tipo, diaSemana: rec.diaSemana, diaMes: rec.diaMes, geradaHoje: true };
   sync(+1);
   try {
@@ -1356,6 +1437,13 @@ async function excluirTarefa(id) {
 /* ---------------- Busca ---------------- */
 $('#busca').addEventListener('input', e => { S.busca = e.target.value; renderLista(); });
 
+/* ---------------- Preferências (salvas no Sheets) ---------------- */
+async function salvarConfig(chave, valor) {
+  sync(+1);
+  try { await api('setConfig', { chave, valor }); sync(-1); }
+  catch (e) { sync(-1, true); toast('A mudança vale agora, mas não ficou salva. ' + e.message, 'erro'); }
+}
+
 /* ---------------- Tema ---------------- */
 function aplicarTema(t) {
   document.documentElement.dataset.theme = t;
@@ -1365,7 +1453,7 @@ function aplicarTema(t) {
 $('#btnTema').onclick = () => {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   aplicarTema(t); S.config.tema = t;
-  api('setConfig', { chave: 'tema', valor: t }).catch(() => {});
+  salvarConfig('tema', t);
 };
 aplicarTema(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
@@ -1382,8 +1470,7 @@ function aplicarEstilo(id, salvar) {
   else document.documentElement.dataset.estilo = e.id;
   S.config.estilo = e.id;
   renderEstilos();
-  if (salvar) api('setConfig', { chave: 'estilo', valor: e.id })
-    .catch(() => toast('O estilo foi aplicado, mas não ficou salvo na planilha. Atualize o Code.gs.', 'erro'));
+  if (salvar) salvarConfig('estilo', e.id);
   return e;
 }
 function proximoEstilo() {
@@ -1417,8 +1504,7 @@ function mudarFonte(dir) {
   let v = 100;
   if (dir) { const k = FONTE_NIVEIS.indexOf(atual) + dir; if (k < 0 || k >= FONTE_NIVEIS.length) return; v = FONTE_NIVEIS[k]; }
   aplicarFonte(v);
-  api('setConfig', { chave: 'fonte', valor: String(v) })
-    .catch(() => toast('O tamanho foi aplicado, mas não ficou salvo na planilha. Atualize o Code.gs.', 'erro'));
+  salvarConfig('fonte', String(v));
 }
 
 /* Configurações (engrenagem): aparência + URL do Apps Script */
@@ -1437,7 +1523,8 @@ async function abrirConfiguracoes() {
     <p class="mut" style="font-size:13px">Aumenta ou diminui tudo na tela de uma vez. Fica salvo na planilha. No celular, também dá para aproximar com dois dedos.</p>
     <p class="cfg-secao" style="margin-top:10px">URL do Apps Script</p>
     <p class="mut" style="font-size:13px">Já está gravada no código do app. Só troque se tiver criado uma <b>nova implantação</b>; vale até fechar a página (para ficar definitiva, a URL nova precisa ir para o código).</p>
-    <label class="campo">URL<input id="mUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(API_URL)}"></label>` });
+    <label class="campo">URL<input id="mUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(API_URL)}"></label>
+    <p class="mut" style="font-size:13px">Servidor: <b>${esc(S.versaoSrv)}</b>${S.api >= API_MINIMA ? ' (atualizado)' : ' (precisa atualizar)'} · App: <b>${VERSAO}</b></p>` });
   renderEstilos();
   aplicarFonte(S.config.fonte);
   $('#btnFonteMenos').onclick = () => mudarFonte(-1);
@@ -1450,9 +1537,7 @@ async function abrirConfiguracoes() {
   if (!(await pOk)) return;
   const u = $('#mUrl').value.trim();
   if (u === API_URL) return;
-  if (!urlValida(u)) return;
-  API_URL = u;
-  toast('URL alterada. Vale até fechar a página.');
+  if (await trocarUrl(u)) verificarAcesso();
 }
 
 /* ---------------- Modo privado ---------------- */
@@ -1469,7 +1554,7 @@ function aplicarPrivado() {
 function alternarPrivado() {
   S.privado = !S.privado; aplicarPrivado();
   toast(S.privado ? 'Modo privado ligado: a lista só aparece com o mouse sobre ela.' : 'Modo privado desligado.');
-  api('setConfig', { chave: 'privado', valor: S.privado ? '1' : '0' }).catch(() => {});
+  salvarConfig('privado', S.privado ? '1' : '0');
 }
 $('#btnPrivado').onclick = alternarPrivado;
 prot.addEventListener('mouseenter', () => prot.classList.add('revelado'));
@@ -1515,7 +1600,7 @@ $('#arqRestaurar').addEventListener('change', async e => {
   if (!ok) return;
   sync(+1);
   try {
-    const r = await api('restaurar', { categorias: d.categorias, tarefas: d.tarefas });
+    const r = await api('restaurar', { categorias: d.categorias, tarefas: d.tarefas, recorrencias: d.recorrencias });
     sync(-1); aplicarCarga(r); toast('Backup restaurado.');
   } catch (err) { sync(-1, true); toast(err.message, 'erro'); }
 });
