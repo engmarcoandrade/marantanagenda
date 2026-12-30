@@ -435,6 +435,69 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
 .aviso-srv span{flex:1 1 260px}
 .passos{margin:4px 0;padding-left:22px;display:grid;gap:6px;font-size:14px}
 @media (max-width:680px){ .aviso-srv{padding:0 16px} }
+
+.qd-topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.qd-botoes,.qd-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qd-barra{margin-bottom:10px}
+.qd-barra input{flex:1 1 240px;min-width:0;width:auto;font-size:16px}
+.qd-barra .btn:disabled,.qd-barra input:disabled{opacity:.45;cursor:default}
+#qd-status{font-size:12px;font-weight:600;color:var(--mut)}
+#qd-area{position:relative;height:min(64vh,620px);min-height:340px;overflow:auto;border:1.5px solid var(--bor);border-radius:12px;background-color:var(--sup2);background-image:radial-gradient(var(--bor) 1.2px,transparent 1.2px);background-size:24px 24px;-webkit-overflow-scrolling:touch}
+#qd-tela{position:absolute;left:0;top:0;transform-origin:0 0}
+#qd-folga{position:absolute;left:0;top:0;pointer-events:none}
+#qd-vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mut);font-size:14px;pointer-events:none}
+.qd-item{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--sup);color:var(--txt);border:2.5px solid var(--acc);border-radius:12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--sombra)}
+.qd-item.c{border-radius:50%;background:var(--acc-soft)}
+.qd-item:active{cursor:grabbing}
+.qd-item:focus{outline:none}
+.qd-item.sel,.qd-item:focus-visible{outline:3px solid var(--txt);outline-offset:3px;z-index:5}
+.qd-item.ok{border-style:dashed;border-color:var(--mut);background:var(--sup2)}
+.qd-item.ok .qd-txt{text-decoration:line-through;color:var(--mut)}
+.qd-txt{display:block;font-weight:700;line-height:1.2;overflow-wrap:break-word;pointer-events:none;max-height:100%;overflow:hidden}
+.qd-txt.vazio{font-weight:500;font-style:italic;color:var(--mut)}
+.qd-alca{position:absolute;right:-13px;bottom:-13px;width:28px;height:28px;border-radius:7px;background:var(--txt);color:var(--sup);display:none;align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:nwse-resize;touch-action:none}
+.qd-item.c .qd-alca{right:0;bottom:0}
+.qd-item.sel .qd-alca{display:flex}
+.qd-ro .qd-item{cursor:default;touch-action:auto}
+.qd-ro .qd-alca{display:none!important}
+@media (max-width:680px){
+  .qd-botoes{width:100%;gap:6px}
+  .qd-botoes .btn{flex:1;justify-content:center;padding:9px 6px;font-size:13px}
+  #qd-status{flex-basis:100%}
+  .qd-barra{gap:6px}
+  .qd-barra input{flex-basis:100%}
+  .qd-barra .btn{flex:1 1 auto;justify-content:center;padding:9px 8px;font-size:13px}
+  #qd-area{height:52vh;min-height:300px}
+}
+.painel h2.sec{margin:0;font-size:17px;color:var(--tit)}
+#qd-card .protegido{min-height:0}
+body.privado .protegido:not(.revelado) :is(#qd-area,#qd-barra){filter:blur(6px);opacity:.75;pointer-events:none;user-select:none}
+
+/* Régua de escurecer, filtros, Sair e aba Config. (V1.19) */
+.escuro-linha{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;font-weight:600}
+.escuro-linha input{flex:1;min-width:80px;padding:0!important;border:none!important;background:none;box-shadow:none!important;accent-color:var(--acc);height:26px;min-height:26px;cursor:pointer}
+.escuro-linha output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+#escurecer{position:fixed;inset:0;z-index:100;background:#000;opacity:0;pointer-events:none}
+#cortina{position:fixed;inset:0;z-index:200;background:#fff}
+.btn-ic.txt{width:auto;padding:0 9px;font-size:13px;font-weight:700}
+.btn-ic:disabled{opacity:.35;cursor:default}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filtros button{border:1.5px solid var(--bor);background:var(--sup);border-radius:9px;padding:6px 11px;font-size:13px;font-weight:600}
+.filtros button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft);font-weight:800}
+.cfg-bloco{border-top:1px solid var(--bor);padding:14px 0}
+.cfg-bloco:first-of-type{border-top:none;padding-top:8px}
+.cfg-bloco h3{margin:0 0 8px;font-size:15px;color:var(--tit)}
+.cfg-bloco p{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.cfg-bloco .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cfg-bloco .linha>input{flex:1;min-width:220px}
+#secConfig .estilo-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.cfg-aba{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--bor);border-radius:9px;padding:7px 11px;font-size:14px;font-weight:600;cursor:pointer}
+.cfg-aba input{width:18px;height:18px;accent-color:var(--acc)}
+@media (max-width:680px){
+  .btn-ic{width:35px}
+  .filtros button{padding:9px 11px}
+  .cfg-bloco .btn{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -483,6 +546,8 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
 </div>
 
 <!-- APP -->
+<div id="cortina" hidden></div>
+<div id="escurecer" aria-hidden="true"></div>
 <div id="app" hidden>
   <header class="topo">
     <div class="topo-in">
@@ -492,16 +557,14 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
       </div>
       <div class="acoes-topo">
         <button id="sync" class="sync" type="button" aria-live="polite"></button>
+        <button class="btn-ic txt" id="btnMenos" type="button" title="Diminuir a letra — atalho −">A−</button>
+        <button class="btn-ic txt" id="btnMais" type="button" title="Aumentar a letra — atalho +">A+</button>
         <button class="btn-ic" id="btnPrivado" type="button" aria-pressed="false" title="Modo privado — atalho P"></button>
         <button class="btn-ic" id="btnEstilo" type="button" title="Trocar o estilo visual (Padrão, Planilha, Windows, Grafite)"><svg class="ic"><use href="#i-paleta"/></svg></button>
         <button class="btn-ic" id="btnTema" type="button" title="Alternar claro / escuro"></button>
-        <button class="btn-ic" id="btnBackup" type="button" title="Backup (baixa um arquivo)"><svg class="ic"><use href="#i-down"/></svg></button>
-        <button class="btn-ic" id="btnRestaurar" type="button" title="Restaurar backup"><svg class="ic"><use href="#i-up"/></svg></button>
-        <button class="btn-ic" id="btnSenha" type="button" title="Senha de acesso (exigir ou não, trocar)"><svg class="ic"><use href="#i-key"/></svg></button>
         <button class="btn-ic" id="btnRecorrentes" type="button" title="Tarefas recorrentes"><svg class="ic"><use href="#i-repeat"/></svg></button>
-        <button class="btn-ic" id="btnConfigApp" type="button" title="Configurações — aparência e URL do Apps Script"><svg class="ic"><use href="#i-gear"/></svg></button>
         <button class="btn-ic" id="btnBloquear" type="button" title="Bloquear agenda"><svg class="ic"><use href="#i-lock"/></svg></button>
-        <input type="file" id="arqRestaurar" accept=".json,application/json" hidden>
+        <button class="btn-ic txt" id="btnSair" type="button" title="Sair: cobre a tela e vai para o Google (ESC duas vezes)">Sair</button>
       </div>
     </div>
     <nav class="abas" id="abas" aria-label="Categorias"></nav>
@@ -512,6 +575,7 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
   </div></div>
 
   <main class="conteudo">
+    <div class="escuro-linha"><label for="escuroFaixa">🌑 Escurecer a tela</label><input type="range" id="escuroFaixa" min="0" max="100" value="0"><output id="escuroNum" for="escuroFaixa">0%</output></div>
     <form class="nova" id="formNova">
       <div class="nova-linha">
         <div class="campo-titulo">
@@ -544,7 +608,7 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
       </div>
     </form>
 
-    <section class="painel">
+    <section class="painel" id="secLista">
     <div class="barra-lista">
       <div class="titulo-aba">
         <h2 id="tituloAba"></h2>
@@ -556,11 +620,52 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
       </div>
     </div>
 
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar tarefas"></div>
+
     <section id="protegido" class="protegido">
       <div class="veu"><span><svg class="ic"><use href="#i-eyeoff"/></svg>Conteúdo oculto — passe o mouse ou toque para ver</span></div>
       <div id="lista"></div>
       <div id="concluidasWrap"></div>
     </section>
+    </section>
+
+    <!-- QUADRO DE AÇÕES -->
+    <section class="painel" id="secQuadro" hidden><div id="qd-card">
+      <div class="qd-topo"><h2 class="sec">Quadro de ações</h2>
+        <div class="qd-botoes"><span id="qd-status" role="status"></span>
+          <button class="btn btn-sec" id="qd-tentar" type="button" hidden>Tentar salvar</button>
+          <button class="btn btn-prim" id="qd-novo-c" type="button">+ Círculo</button>
+          <button class="btn btn-prim" id="qd-novo-r" type="button">+ Retângulo</button>
+          <button class="btn btn-sec" id="qd-ver" type="button" aria-pressed="false">Ver tudo</button></div></div>
+      <p class="mut" style="font-size:13px;margin:0 0 10px">Quanto maior a forma, mais relevante a ação. Arraste para mover e puxe o canto ⤡ para mudar o tamanho. O CGG mostra este quadro, só para consulta.</p>
+      <div class="protegido"><div class="veu"><span><svg class="ic"><use href="#i-eyeoff"/></svg>Conteúdo oculto — passe o mouse ou toque para ver</span></div>
+        <div class="qd-barra" id="qd-barra">
+          <input id="qd-texto" type="text" maxlength="160" autocomplete="off" aria-label="Texto da ação" disabled>
+          <button class="btn btn-sec" data-qd id="qd-menor" type="button" disabled>− Menor</button>
+          <button class="btn btn-sec" data-qd id="qd-maior" type="button" disabled>+ Maior</button>
+          <button class="btn btn-sec" data-qd id="qd-forma" type="button" disabled>Trocar forma</button>
+          <button class="btn btn-sec" data-qd id="qd-ok" type="button" disabled>✓ Feito</button>
+          <button class="btn btn-sec" data-qd id="qd-excluir" type="button" disabled>× Excluir</button></div>
+        <div id="qd-area"><div id="qd-folga"></div><div id="qd-tela"></div><div id="qd-vazio">Nenhuma ação no quadro. Use “+ Círculo” ou “+ Retângulo”.</div></div>
+      </div></div>
+    </section>
+
+    <!-- CONFIG. -->
+    <section class="painel" id="secConfig" hidden>
+      <h2 class="sec">Configurações</h2>
+      <div class="cfg-bloco"><h3>Aparência</h3><div class="estilo-grid" id="estiloGrid"></div></div>
+      <div class="cfg-bloco"><h3>Tamanho da letra</h3><div class="fonte-cfg">
+        <button class="btn btn-sec" type="button" id="btnFonteMenos">A−</button><strong id="fonteAtual">100%</strong>
+        <button class="btn btn-sec" type="button" id="btnFonteMais">A+</button><button class="btn btn-sec" type="button" id="btnFonteNormal">Voltar ao normal</button></div></div>
+      <div class="cfg-bloco"><h3>Abas que aparecem</h3><div class="linha" id="cfgAbas"></div><p>Ocultar não apaga nada: as tarefas continuam na aba Todas.</p></div>
+      <div class="cfg-bloco"><h3>Senha</h3><button class="btn btn-sec" id="btnSenha" type="button">Exigir ou trocar a senha</button></div>
+      <div class="cfg-bloco"><h3>Backup e Excel</h3><div class="linha">
+        <button class="btn btn-sec" id="btnBackup" type="button">Baixar backup</button><button class="btn btn-sec" id="btnRestaurar" type="button">Restaurar backup</button>
+        <button class="btn btn-sec" id="btnExcel" type="button">Exportar para Excel</button><input type="file" id="arqRestaurar" accept=".json,application/json" hidden></div></div>
+      <div class="cfg-bloco"><h3>URL do Google (Apps Script)</h3><div class="linha">
+        <input id="cfgUrl" aria-label="URL do Apps Script" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn btn-sec" id="btnCfgUrl" type="button">Conectar</button>
+        <button class="btn btn-sec" id="btnBaixarApp" type="button">Baixar app com esta URL</button><button class="btn btn-sec" id="btnCopiarGs" type="button">Copiar o Apps Script</button></div>
+        <p>Conectar vale até fechar a página. Para ficar definitivo, baixe o app e suba no GitHub. <span id="cfgServidor"></span></p></div>
     </section>
   </main>
 </div>
@@ -590,6 +695,717 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
 </div>
 
 <div id="toasts"></div>
+
+<!-- Apps Script da planilha (para o botão "Copiar o Apps Script") -->
+<script type="text/plain" id="codigoGs">/**
+ * ============================================================
+ *  AGENDA — Backend (Google Apps Script + Google Sheets)
+ * ============================================================
+ *  VERSÃO DO SERVIDOR: 2.1 (30/12/2026)
+ *  Para conferir qual versão está publicada, abra a URL /exec no navegador:
+ *  tem que aparecer "versao":"2.1".
+ *
+ *  COMO ATUALIZAR (planilha já em uso)
+ *  1. Apague todo o conteúdo do Apps Script, cole ESTE arquivo inteiro e salve (Ctrl+S).
+ *  2. Implantar > Gerenciar implantações > lápis > Versão: "Nova versão" > Implantar.
+ *     Só salvar NÃO basta: a URL continua rodando a versão anterior.
+ *     Se o Google pedir, autorize o acesso.
+ *  Seus dados não são alterados.
+ *
+ *  COMO INSTALAR DO ZERO
+ *  1. Crie uma planilha, menu Extensões > Apps Script, cole este arquivo e salve.
+ *  2. Execute a função "setup" e autorize. Cria as abas e a senha padrão 123.
+ *  3. Implantar > Nova implantação > App da Web > Executar como: Eu >
+ *     Quem pode acessar: Qualquer pessoa. A URL (/exec) vai no index.html,
+ *     na constante API_URL_FIXA.
+ *
+ *  SEGURANÇA
+ *  - A senha fica guardada no servidor (Propriedades do script), NÃO no HTML.
+ *  - Por padrão, toda requisição sem a senha correta é recusada.
+ *  - A senha é OPCIONAL: no app (ícone da chave) dá para desligar a exigência. A
+ *    escolha fica no servidor (propriedade EXIGE_SENHA) — nada no navegador.
+ *    Com a senha desligada, quem tiver a URL do Apps Script acessa os dados.
+ *
+ *  - O CGG lê o Quadro com uma chave própria (propriedade CHAVE_QUADRO), que só serve
+ *    para LER o quadro: não abre as tarefas nem grava nada.
+ *
+ *  PROTEÇÃO CONTRA PERDA DE DADOS
+ *  - Cada operação altera só a linha envolvida (nunca regrava a planilha inteira).
+ *  - A restauração de backup salva antes uma cópia dos dados atuais
+ *    em abas "BKP ..." dentro da própria planilha.
+ * ============================================================
+ */
+
+const VERSAO_API = '2.1';
+const API_NUM = 3; // o app compara este número para saber se o servidor está atualizado
+const ESTRUTURA = '3'; // aumente quando mudar as colunas: as abas são conferidas uma vez
+const TZ = 'America/Sao_Paulo';
+const ABA_T = 'Tarefas';
+const ABA_C = 'Categorias';
+const ABA_CFG = 'Config';
+const ABA_R = 'Recorrencias';
+const ABA_Q = 'Quadro';
+const COL_T = ['id', 'titulo', 'descricao', 'categoriaId', 'prioritaria', 'concluida', 'criadoEm', 'concluidoEm', 'atualizadoEm', 'destaque'];
+const COL_C = ['id', 'nome', 'ordem', 'criadoEm'];
+const COL_CFG = ['chave', 'valor'];
+const COL_R = ['id', 'titulo', 'descricao', 'categoriaId', 'prioritaria', 'destaque', 'tipo', 'diaSemana', 'diaMes', 'ativo', 'criadoEm', 'ultimaGeracao'];
+// Quadro de ações: uma linha por forma. forma: c = círculo, r = retângulo; o tamanho indica a relevância
+const COL_Q = ['id', 'texto', 'forma', 'x', 'y', 'largura', 'altura', 'feito', 'criadoEm', 'atualizadoEm'];
+const CFG_PERMITIDAS = ['tema', 'privado', 'estilo', 'fonte', 'escuro', 'abasOcultas'];
+const RE_ID = /^[A-Za-z0-9_-]{4,40}$/;
+const GATILHO_RECORRENCIAS = 'lancarRecorrenciasDoDia';
+
+/* ---------------- Entradas HTTP ---------------- */
+function doGet() {
+  // Público de propósito: o app pergunta aqui se precisa pedir a senha antes de abrir.
+  return json_({ ok: true, app: 'agenda', versao: VERSAO_API, api: API_NUM, msg: 'API da Agenda ativa.', exigeSenha: exigeSenha_() });
+}
+
+function doPost(e) {
+  let req;
+  try {
+    req = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return json_({ ok: false, erro: 'Requisição inválida.' });
+  }
+  let lock = null;
+  try {
+    if (req.acao === 'lerQuadro') return lerQuadro_(req); // só leitura, usada pelo CGG
+    if (exigeSenha_() && !senhaOk_(req.senha)) {
+      Utilities.sleep(800); // atrasa tentativas de adivinhar a senha
+      return json_({ ok: false, erro: 'SENHA' });
+    }
+    const l = LockService.getScriptLock();
+    if (!l.tryLock(25000)) return json_({ ok: false, erro: 'Servidor ocupado. Tente novamente em instantes.' });
+    lock = l;
+    garantirEstrutura_();
+    const dados = rota_(req.acao, req.dados || {});
+    SpreadsheetApp.flush(); // grava de fato antes de liberar a vez para o próximo pedido
+    return json_({ ok: true, dados: dados });
+  } catch (err) {
+    return json_({ ok: false, erro: String(err && err.message ? err.message : err) });
+  } finally {
+    if (lock) lock.releaseLock();
+  }
+}
+
+function rota_(acao, d) {
+  switch (acao) {
+    case 'login': return true;
+    case 'carregar': return carregar_();
+    case 'addCategoria': return addCategoria_(d);
+    case 'renomearCategoria': return renomearCategoria_(d);
+    case 'excluirCategoria': return excluirCategoria_(d);
+    case 'reordenarCategorias': return reordenarCategorias_(d);
+    case 'addTarefa': return addTarefa_(d);
+    case 'editarTarefa': return editarTarefa_(d);
+    case 'definirPrioridade': return atualizarTarefa_(d.id, t => { t.prioritaria = !!d.valor; });
+    case 'definirDestaque': return atualizarTarefa_(d.id, t => { t.destaque = !!d.valor; });
+    case 'definirConclusao': return atualizarTarefa_(d.id, t => {
+      t.concluida = !!d.valor;
+      t.concluidoEm = t.concluida ? agora_() : '';
+    });
+    case 'excluirTarefa': return excluirTarefa_(d);
+    case 'addRecorrencia': return addRecorrencia_(d);
+    case 'editarRecorrencia': return editarRecorrencia_(d);
+    case 'ativarRecorrencia': return atualizarRecorrencia_(d.id, r => { r.ativo = !!d.valor; });
+    case 'excluirRecorrencia': return excluirRecorrencia_(d);
+    case 'setConfig': return setConfig_(d);
+    case 'salvarForma': return salvarForma_(d);
+    case 'excluirForma': return excluirForma_(d);
+    case 'chaveQuadro': return chaveQuadro_();
+    case 'backup': return backup_();
+    case 'restaurar': return restaurar_(d);
+    case 'trocarSenha': return trocarSenha_(d);
+    case 'definirExigeSenha': return definirExigeSenha_(d);
+    default: throw new Error('Ação desconhecida: ' + acao);
+  }
+}
+
+/* ---------------- Estrutura da planilha ---------------- */
+function setup() {
+  const ss = ss_();
+  const shT = garantirAba_(ABA_T, COL_T);
+  const shC = garantirAba_(ABA_C, COL_C);
+  garantirAba_(ABA_CFG, COL_CFG);
+  garantirAba_(ABA_R, COL_R);
+  garantirAba_(ABA_Q, COL_Q);
+
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('SENHA')) props.setProperty('SENHA', '123');
+
+  if (shC.getLastRow() < 2 && shT.getLastRow() < 2) {
+    anexar_(ABA_C, [novoId_('c'), 'Trabalho', '1', agora_()]);
+    anexar_(ABA_C, [novoId_('c'), 'Casa', '2', agora_()]);
+  }
+  // Remove a aba padrão vazia ("Página1"/"Sheet1"), se existir
+  ['Página1', 'Sheet1', 'Planilha1'].forEach(n => {
+    const s = ss.getSheetByName(n);
+    if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
+  });
+  instalarGatilhoRecorrencias_();
+  props.setProperty('ESTRUTURA', ESTRUTURA);
+}
+
+/* Gatilho diário (5h) que lança as recorrentes mesmo sem abrir o app. Não duplica, e troca o
+   gatilho de versões antigas. Se faltar permissão, não derruba o resto do app. */
+function instalarGatilhoRecorrencias_() {
+  try {
+    let jaTem = false;
+    ScriptApp.getProjectTriggers().forEach(t => {
+      const f = t.getHandlerFunction();
+      if (f === GATILHO_RECORRENCIAS) jaTem = true;
+      else if (f === 'gerarTarefasRecorrentes_') ScriptApp.deleteTrigger(t);
+    });
+    if (!jaTem) ScriptApp.newTrigger(GATILHO_RECORRENCIAS).timeBased().everyDays(1).atHour(5).inTimezone(TZ).create();
+  } catch (e) {
+    console.log('Gatilho diário não instalado: ' + e);
+  }
+}
+
+/* Chamada pelo gatilho diário. Usa a mesma trava dos pedidos do app, para não lançar em dobro. */
+function lancarRecorrenciasDoDia() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(60000)) return;
+  try { garantirEstrutura_(); gerarTarefasRecorrentes_(); SpreadsheetApp.flush(); }
+  finally { lock.releaseLock(); }
+}
+
+function garantirEstrutura_() {
+  const ss = ss_();
+  const ok = PropertiesService.getScriptProperties().getProperty('ESTRUTURA') === ESTRUTURA &&
+    [ABA_T, ABA_C, ABA_CFG, ABA_R, ABA_Q].every(n => ss.getSheetByName(n));
+  if (!ok) setup();
+}
+
+function garantirAba_(nome, cols) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(nome);
+  if (!sh) {
+    sh = ss.insertSheet(nome);
+    if (sh.getMaxRows() > 1) sh.getRange(2, 1, sh.getMaxRows() - 1, cols.length).setNumberFormat('@');
+  }
+  if (sh.getMaxColumns() < cols.length) sh.insertColumnsAfter(sh.getMaxColumns(), cols.length - sh.getMaxColumns());
+  sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  return sh;
+}
+
+/* ---------------- Leitura ---------------- */
+function carregar_() {
+  gerarTarefasRecorrentes_(); // lança hoje as tarefas recorrentes ainda não geradas
+  return {
+    api: API_NUM,
+    versao: VERSAO_API,
+    categorias: categorias_(),
+    tarefas: ler_(ABA_T, COL_T).map(tarefaOut_),
+    recorrencias: recorrencias_(),
+    quadro: quadro_(),
+    config: config_(),
+    exigeSenha: exigeSenha_(),
+    agora: agora_()
+  };
+}
+
+function categorias_() {
+  return ler_(ABA_C, COL_C)
+    .map(o => ({ id: String(o.id), nome: String(o.nome), ordem: Number(o.ordem) || 0, criadoEm: String(o.criadoEm || '') }))
+    .sort((a, b) => a.ordem - b.ordem);
+}
+
+function config_() {
+  const o = {};
+  ler_(ABA_CFG, COL_CFG).forEach(r => { o[String(r.chave)] = String(r.valor); });
+  return o;
+}
+
+function recorrencias_() {
+  return ler_(ABA_R, COL_R).map(recorrenciaOut_);
+}
+
+/* ---------------- Categorias ---------------- */
+function nomeCat_(n) {
+  n = String(n || '').trim().replace(/\s+/g, ' ');
+  if (!n) throw new Error('Informe o nome da categoria.');
+  if (n.length > 40) throw new Error('Nome da categoria muito longo (máx. 40 caracteres).');
+  if (/^priorit[aá]rias?$/i.test(n)) throw new Error('"Prioritárias" é uma aba automática. Escolha outro nome.');
+  return n;
+}
+
+function addCategoria_(d) {
+  const nome = nomeCat_(d.nome);
+  const cats = categorias_();
+  const repetida = cats.find(c => c.id === String(d.id || ''));
+  if (repetida) return repetida; // mesmo pedido reenviado pelo app
+  if (cats.some(c => c.nome.toLowerCase() === nome.toLowerCase())) throw new Error('Já existe uma categoria com esse nome.');
+  const id = RE_ID.test(String(d.id || '')) ? String(d.id) : novoId_('c');
+  const c = { id: id, nome: nome, ordem: cats.reduce((m, x) => Math.max(m, x.ordem), 0) + 1, criadoEm: agora_() };
+  anexar_(ABA_C, [c.id, c.nome, String(c.ordem), c.criadoEm]);
+  return c;
+}
+
+function renomearCategoria_(d) {
+  const nome = nomeCat_(d.nome);
+  const cats = categorias_();
+  const c = cats.find(x => x.id === String(d.id));
+  if (!c) throw new Error('Categoria não encontrada.');
+  if (cats.some(x => x.id !== c.id && x.nome.toLowerCase() === nome.toLowerCase())) throw new Error('Já existe uma categoria com esse nome.');
+  const sh = aba_(ABA_C);
+  const r = acharLinha_(sh, c.id);
+  sh.getRange(r, 2).setNumberFormat('@').setValue(nome);
+  c.nome = nome;
+  return c;
+}
+
+function excluirCategoria_(d) {
+  const id = String(d.id);
+  const cats = categorias_();
+  if (!cats.some(c => c.id === id)) return true;
+  if (cats.length <= 1) throw new Error('É preciso manter pelo menos uma categoria.');
+  const n = ler_(ABA_T, COL_T).filter(t => String(t.categoriaId) === id).length;
+  if (n > 0) throw new Error('Esta categoria tem ' + n + ' tarefa(s), incluindo concluídas. Mova ou exclua as tarefas antes.');
+  const nr = recorrencias_().filter(r => r.categoriaId === id).length;
+  if (nr > 0) throw new Error('Esta categoria tem ' + nr + ' recorrência(s) configurada(s). Exclua-as antes (ícone de recorrência no topo).');
+  const sh = aba_(ABA_C);
+  const r = acharLinha_(sh, id);
+  if (r > 0) sh.deleteRow(r);
+  return true;
+}
+
+function reordenarCategorias_(d) {
+  const ids = Array.isArray(d.ids) ? d.ids.map(String) : [];
+  const cats = categorias_();
+  const mesmoConjunto = ids.length === cats.length && cats.every(c => ids.indexOf(c.id) >= 0);
+  if (!mesmoConjunto) throw new Error('Lista de categorias inválida para reordenar.');
+  const sh = aba_(ABA_C);
+  ids.forEach((id, i) => {
+    const r = acharLinha_(sh, id);
+    if (r > 0) sh.getRange(r, 3).setNumberFormat('@').setValue(String(i + 1));
+  });
+  return categorias_();
+}
+
+/* ---------------- Tarefas ---------------- */
+function validarTarefa_(d, cats) {
+  const titulo = String(d.titulo || '').trim();
+  if (!titulo) throw new Error('Informe o título da tarefa.');
+  if (titulo.length > 300) throw new Error('Título muito longo (máx. 300 caracteres).');
+  const descricao = String(d.descricao || '').trim().slice(0, 5000);
+  const categoriaId = String(d.categoriaId || '');
+  if (!cats.some(c => c.id === categoriaId)) throw new Error('Categoria inválida.');
+  return { titulo: titulo, descricao: descricao, categoriaId: categoriaId, prioritaria: !!d.prioritaria, destaque: !!d.destaque };
+}
+
+function addTarefa_(d) {
+  const v = validarTarefa_(d, categorias_());
+  const sh = aba_(ABA_T);
+  const id = RE_ID.test(String(d.id || '')) ? String(d.id) : novoId_('t');
+  if (acharLinha_(sh, id) > 0) return ler_(ABA_T, COL_T).map(tarefaOut_).find(t => t.id === id); // pedido reenviado
+  const t = {
+    id: id, titulo: v.titulo, descricao: v.descricao, categoriaId: v.categoriaId, prioritaria: v.prioritaria,
+    destaque: v.destaque, concluida: false, criadoEm: agora_(), concluidoEm: '', atualizadoEm: ''
+  };
+  anexar_(ABA_T, tarefaRow_(t));
+  return t;
+}
+
+function editarTarefa_(d) {
+  const v = validarTarefa_(d, categorias_());
+  return atualizarTarefa_(d.id, t => {
+    t.titulo = v.titulo;
+    t.descricao = v.descricao;
+    t.categoriaId = v.categoriaId;
+    t.prioritaria = v.prioritaria;
+    t.destaque = v.destaque;
+  });
+}
+
+function atualizarTarefa_(id, fn) {
+  const sh = aba_(ABA_T);
+  const r = acharLinha_(sh, id);
+  if (r < 0) throw new Error('Tarefa não encontrada (pode ter sido excluída em outro dispositivo). Recarregue a página.');
+  const vals = sh.getRange(r, 1, 1, COL_T.length).getValues()[0];
+  const o = {};
+  COL_T.forEach((c, i) => { o[c] = norm_(vals[i]); });
+  const t = tarefaOut_(o);
+  fn(t);
+  t.atualizadoEm = agora_();
+  sh.getRange(r, 1, 1, COL_T.length).setNumberFormat('@').setValues([tarefaRow_(t)]);
+  return t;
+}
+
+function excluirTarefa_(d) {
+  const sh = aba_(ABA_T);
+  const r = acharLinha_(sh, d.id);
+  if (r > 0) sh.deleteRow(r);
+  return true;
+}
+
+function tarefaOut_(o) {
+  return {
+    id: String(o.id),
+    titulo: String(o.titulo || ''),
+    descricao: String(o.descricao || ''),
+    categoriaId: String(o.categoriaId || ''),
+    prioritaria: bool_(o.prioritaria),
+    concluida: bool_(o.concluida),
+    criadoEm: String(o.criadoEm || ''),
+    concluidoEm: String(o.concluidoEm || ''),
+    atualizadoEm: String(o.atualizadoEm || ''),
+    destaque: bool_(o.destaque)
+  };
+}
+
+function tarefaRow_(t) {
+  return [t.id, t.titulo, t.descricao, t.categoriaId, t.prioritaria ? 'SIM' : 'NÃO', t.concluida ? 'SIM' : 'NÃO',
+    t.criadoEm || '', t.concluidoEm || '', t.atualizadoEm || '', t.destaque ? 'SIM' : 'NÃO'];
+}
+
+/* ---------------- Recorrências ---------------- */
+function validarRecorrencia_(d, cats) {
+  const titulo = String(d.titulo || '').trim();
+  if (!titulo) throw new Error('Informe o título da tarefa recorrente.');
+  if (titulo.length > 300) throw new Error('Título muito longo (máx. 300 caracteres).');
+  const descricao = String(d.descricao || '').trim().slice(0, 5000);
+  const categoriaId = String(d.categoriaId || '');
+  if (!cats.some(c => c.id === categoriaId)) throw new Error('Categoria inválida.');
+  const tipo = String(d.tipo || '');
+  if (['diaria', 'semanal', 'mensal'].indexOf(tipo) < 0) throw new Error('Frequência inválida.');
+  const diaSemana = Math.max(0, Math.min(6, Number(d.diaSemana) || 0));
+  const diaMes = Math.max(1, Math.min(31, Number(d.diaMes) || 1));
+  return { titulo: titulo, descricao: descricao, categoriaId: categoriaId, prioritaria: !!d.prioritaria,
+    destaque: !!d.destaque, tipo: tipo, diaSemana: diaSemana, diaMes: diaMes };
+}
+
+function addRecorrencia_(d) {
+  const v = validarRecorrencia_(d, categorias_());
+  const id = RE_ID.test(String(d.id || '')) ? String(d.id) : novoId_('r');
+  if (acharLinha_(aba_(ABA_R), id) > 0) return recorrencias_().find(r => r.id === id); // pedido reenviado
+  // geradaHoje: a tarefa de hoje já foi criada pelo app (cadastro com "Recorrente"); evita duplicar hoje.
+  const hoje = d.geradaHoje ? Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd') : '';
+  const r = Object.assign({ id: id, ativo: true, criadoEm: agora_(), ultimaGeracao: hoje }, v);
+  anexar_(ABA_R, recorrenciaRow_(r));
+  return r;
+}
+
+function editarRecorrencia_(d) {
+  const v = validarRecorrencia_(d, categorias_());
+  return atualizarRecorrencia_(d.id, r => {
+    r.titulo = v.titulo; r.descricao = v.descricao; r.categoriaId = v.categoriaId;
+    r.prioritaria = v.prioritaria; r.destaque = v.destaque; r.tipo = v.tipo; r.diaSemana = v.diaSemana; r.diaMes = v.diaMes;
+  });
+}
+
+function atualizarRecorrencia_(id, fn) {
+  const sh = aba_(ABA_R);
+  const linha = acharLinha_(sh, id);
+  if (linha < 0) throw new Error('Recorrência não encontrada.');
+  const vals = sh.getRange(linha, 1, 1, COL_R.length).getValues()[0];
+  const o = {};
+  COL_R.forEach((c, i) => { o[c] = norm_(vals[i]); });
+  const r = recorrenciaOut_(o);
+  fn(r);
+  sh.getRange(linha, 1, 1, COL_R.length).setNumberFormat('@').setValues([recorrenciaRow_(r)]);
+  return r;
+}
+
+function excluirRecorrencia_(d) {
+  const sh = aba_(ABA_R);
+  const linha = acharLinha_(sh, d.id);
+  if (linha > 0) sh.deleteRow(linha);
+  return true;
+}
+
+function recorrenciaOut_(o) {
+  return {
+    id: String(o.id), titulo: String(o.titulo || ''), descricao: String(o.descricao || ''),
+    categoriaId: String(o.categoriaId || ''), prioritaria: bool_(o.prioritaria), destaque: bool_(o.destaque),
+    tipo: String(o.tipo || 'diaria'), diaSemana: Number(o.diaSemana) || 0, diaMes: Number(o.diaMes) || 1,
+    ativo: bool_(o.ativo), criadoEm: String(o.criadoEm || ''), ultimaGeracao: String(o.ultimaGeracao || '')
+  };
+}
+
+function recorrenciaRow_(r) {
+  return [r.id, r.titulo, r.descricao, r.categoriaId, r.prioritaria ? 'SIM' : 'NÃO', r.destaque ? 'SIM' : 'NÃO',
+    r.tipo, String(r.diaSemana), String(r.diaMes), r.ativo ? 'SIM' : 'NÃO', r.criadoEm || '', r.ultimaGeracao || ''];
+}
+
+/* Lança, para HOJE, as tarefas de cada recorrência ativa que ainda não gerou nada hoje
+   e cujo padrão (diária / dia da semana / dia do mês) bate com a data atual.
+   Roda automaticamente 1x por dia via gatilho (instalarGatilhoRecorrencias_) e também
+   toda vez que o app carrega, como reforço. Idempotente: nunca gera duas vezes no mesmo dia. */
+function gerarTarefasRecorrentes_() {
+  const hoje = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  const partes = hoje.split('-');
+  const ano = Number(partes[0]), mes = Number(partes[1]), dia = Number(partes[2]);
+  const isoDia = Number(Utilities.formatDate(new Date(), TZ, 'u')); // 1(seg) .. 7(dom)
+  const diaSemanaHoje = isoDia % 7; // 0(dom) .. 6(sáb)
+  const ultimoDiaMes = ultimoDiaMes_(ano, mes);
+  const cats = categorias_();
+  const recs = recorrencias_();
+  const sh = aba_(ABA_R);
+  recs.forEach(r => {
+    if (!r.ativo || r.ultimaGeracao === hoje) return;
+    if (!cats.some(c => c.id === r.categoriaId)) return; // categoria foi excluída
+    let ocorre = false;
+    if (r.tipo === 'diaria') ocorre = true;
+    else if (r.tipo === 'semanal') ocorre = Number(r.diaSemana) === diaSemanaHoje;
+    else if (r.tipo === 'mensal') ocorre = dia === Math.min(Number(r.diaMes), ultimoDiaMes);
+    if (!ocorre) return;
+    const t = {
+      id: novoId_('t'), titulo: r.titulo, descricao: r.descricao, categoriaId: r.categoriaId,
+      prioritaria: r.prioritaria, destaque: r.destaque, concluida: false, criadoEm: agora_(), concluidoEm: '', atualizadoEm: ''
+    };
+    anexar_(ABA_T, tarefaRow_(t));
+    const linha = acharLinha_(sh, r.id);
+    if (linha > 0) sh.getRange(linha, COL_R.length).setNumberFormat('@').setValue(hoje);
+  });
+}
+
+function ultimoDiaMes_(ano, mes) {
+  const dias = [31, (ano % 4 === 0 && (ano % 100 !== 0 || ano % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return dias[mes - 1];
+}
+
+/* ---------------- Quadro de ações ---------------- */
+function quadro_() { return ler_(ABA_Q, COL_Q).map(formaOut_); }
+
+function formaOut_(o) {
+  const lim = (v, a, b, p) => { const n = Number(v); return Math.round(Math.max(a, Math.min(b, isFinite(n) && v !== '' && v != null ? n : p))); };
+  const forma = String(o.forma) === 'c' ? 'c' : 'r';
+  const larg = lim(o.largura, 64, 640, 190);
+  return { id: String(o.id), texto: String(o.texto || '').slice(0, 160), forma: forma, x: lim(o.x, 0, 6000, 16), y: lim(o.y, 0, 6000, 16),
+    largura: larg, altura: forma === 'c' ? larg : lim(o.altura, 64, 640, 96), feito: bool_(o.feito),
+    criadoEm: String(o.criadoEm || ''), atualizadoEm: String(o.atualizadoEm || '') };
+}
+
+function formaRow_(f) {
+  return [f.id, f.texto, f.forma, String(f.x), String(f.y), String(f.largura), String(f.altura), f.feito ? 'SIM' : 'NÃO', f.criadoEm, f.atualizadoEm];
+}
+
+/* Cria a forma ou altera a que já existe (mesmo id). Mexe só na linha dela. */
+function salvarForma_(d) {
+  if (!RE_ID.test(String(d.id || ''))) throw new Error('Forma inválida.');
+  const f = formaOut_(d);
+  const sh = aba_(ABA_Q);
+  const r = acharLinha_(sh, f.id);
+  f.atualizadoEm = agora_();
+  if (r > 0) {
+    f.criadoEm = String(norm_(sh.getRange(r, 9).getValue()) || f.atualizadoEm);
+    sh.getRange(r, 1, 1, COL_Q.length).setNumberFormat('@').setValues([formaRow_(f)]);
+  } else {
+    f.criadoEm = f.atualizadoEm;
+    anexar_(ABA_Q, formaRow_(f));
+  }
+  return f;
+}
+
+function excluirForma_(d) {
+  const sh = aba_(ABA_Q);
+  const r = acharLinha_(sh, d.id);
+  if (r > 0) sh.deleteRow(r);
+  return true;
+}
+
+/* Chave que o CGG guarda para ler o quadro. Só é entregue a quem já passou pela senha. */
+function chaveQuadro_() {
+  const p = PropertiesService.getScriptProperties();
+  let k = p.getProperty('CHAVE_QUADRO');
+  if (!k) { k = Utilities.getUuid(); p.setProperty('CHAVE_QUADRO', k); }
+  return { chave: k };
+}
+
+function lerQuadro_(req) {
+  const k = PropertiesService.getScriptProperties().getProperty('CHAVE_QUADRO');
+  if (exigeSenha_() && !(k && String(req.chave || '') === k)) {
+    if (req.chave) Utilities.sleep(800);
+    return json_({ ok: false, erro: 'CHAVE' });
+  }
+  return json_({ ok: true, dados: { quadro: ss_().getSheetByName(ABA_Q) ? quadro_() : [], lidoEm: agora_() } });
+}
+
+/* ---------------- Configurações e senha ---------------- */
+function setConfig_(d) {
+  const chave = String(d.chave || '');
+  if (CFG_PERMITIDAS.indexOf(chave) < 0) throw new Error('Configuração não permitida.');
+  const valor = String(d.valor == null ? '' : d.valor).slice(0, 2000);
+  const sh = aba_(ABA_CFG);
+  const r = acharLinha_(sh, chave);
+  if (r > 0) sh.getRange(r, 2).setNumberFormat('@').setValue(valor);
+  else anexar_(ABA_CFG, [chave, valor]);
+  return true;
+}
+
+function senhaOk_(s) {
+  const p = PropertiesService.getScriptProperties().getProperty('SENHA') || '123';
+  return String(s || '') === p;
+}
+
+function exigeSenha_() {
+  return PropertiesService.getScriptProperties().getProperty('EXIGE_SENHA') !== 'NAO';
+}
+
+/* Liga/desliga a exigência de senha. Desligar só é possível já logado (a senha foi
+   exigida no doPost). Ligar estando desligado exige a senha atual, para ninguém
+   se trancar fora do app com uma senha que não lembra. */
+function definirExigeSenha_(d) {
+  const exige = !!d.exige;
+  if (exige && !exigeSenha_() && !senhaOk_(d.atual)) {
+    Utilities.sleep(800);
+    throw new Error('Senha atual incorreta.');
+  }
+  PropertiesService.getScriptProperties().setProperty('EXIGE_SENHA', exige ? 'SIM' : 'NAO');
+  return { exigeSenha: exige };
+}
+
+function trocarSenha_(d) {
+  // Com a senha desligada qualquer um chega até aqui; por isso exige a senha atual.
+  if (!exigeSenha_() && !senhaOk_(d.atual)) {
+    Utilities.sleep(800);
+    throw new Error('Senha atual incorreta.');
+  }
+  const nova = String(d.nova || '');
+  if (nova.length < 3) throw new Error('A nova senha precisa ter pelo menos 3 caracteres.');
+  PropertiesService.getScriptProperties().setProperty('SENHA', nova);
+  return true;
+}
+
+/* ---------------- Backup e restauração ---------------- */
+function backup_() {
+  const d = carregar_();
+  return { app: 'agenda', versao: 1, geradoEm: agora_(), categorias: d.categorias, tarefas: d.tarefas, recorrencias: d.recorrencias, quadro: d.quadro, config: d.config };
+}
+
+function restaurar_(d) {
+  const cats = d.categorias, tars = d.tarefas;
+  if (!Array.isArray(cats) || !Array.isArray(tars)) throw new Error('Backup inválido.');
+  if (!cats.length) throw new Error('O backup não contém categorias.');
+
+  // Valida TUDO antes de mexer em qualquer dado
+  const idsCat = {};
+  const linhasC = cats.map((c, i) => {
+    const id = String(c.id || '');
+    if (!RE_ID.test(id) || idsCat[id]) throw new Error('Categoria inválida no backup (item ' + (i + 1) + ').');
+    idsCat[id] = true;
+    return [id, String(c.nome || 'Sem nome').trim(), String(Number(c.ordem) || i + 1), String(c.criadoEm || '')];
+  });
+  const idsT = {};
+  const linhasT = tars.map((t, i) => {
+    const id = String(t.id || '');
+    if (!RE_ID.test(id) || idsT[id]) throw new Error('Tarefa inválida no backup (item ' + (i + 1) + ').');
+    idsT[id] = true;
+    if (!idsCat[String(t.categoriaId)]) throw new Error('A tarefa "' + t.titulo + '" aponta para uma categoria que não está no backup.');
+    return tarefaRow_({
+      id: id,
+      titulo: String(t.titulo || '').trim() || '(sem título)',
+      descricao: String(t.descricao || ''),
+      categoriaId: String(t.categoriaId),
+      prioritaria: bool_(t.prioritaria),
+      concluida: bool_(t.concluida),
+      criadoEm: String(t.criadoEm || ''),
+      concluidoEm: String(t.concluidoEm || ''),
+      atualizadoEm: String(t.atualizadoEm || ''),
+      destaque: bool_(t.destaque)
+    });
+  });
+  // Backups antigos não trazem recorrências: nesse caso as atuais são mantidas
+  const idsR = {};
+  const linhasR = !Array.isArray(d.recorrencias) ? null : d.recorrencias.map((r, i) => {
+    const id = String(r.id || '');
+    if (!RE_ID.test(id) || idsR[id]) throw new Error('Recorrência inválida no backup (item ' + (i + 1) + ').');
+    idsR[id] = true;
+    const x = recorrenciaOut_(r);
+    if (!idsCat[x.categoriaId]) throw new Error('A recorrência "' + x.titulo + '" aponta para uma categoria que não está no backup.');
+    return recorrenciaRow_(x);
+  });
+  // Backups antigos também não trazem o quadro: nesse caso o atual é mantido
+  const idsQ = {};
+  const linhasQ = !Array.isArray(d.quadro) ? null : d.quadro.map((q, i) => {
+    const id = String(q.id || '');
+    if (!RE_ID.test(id) || idsQ[id]) throw new Error('Forma do quadro inválida no backup (item ' + (i + 1) + ').');
+    idsQ[id] = true;
+    return formaRow_(formaOut_(q));
+  });
+
+  // Cópia de segurança dos dados atuais antes de substituir
+  const ss = ss_();
+  const st = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HHmmss');
+  aba_(ABA_T).copyTo(ss).setName('BKP ' + st + ' Tarefas');
+  aba_(ABA_C).copyTo(ss).setName('BKP ' + st + ' Categorias');
+  if (linhasR) aba_(ABA_R).copyTo(ss).setName('BKP ' + st + ' Recorrencias');
+  if (linhasQ) aba_(ABA_Q).copyTo(ss).setName('BKP ' + st + ' Quadro');
+
+  substituir_(ABA_T, COL_T, linhasT);
+  substituir_(ABA_C, COL_C, linhasC);
+  if (linhasR) substituir_(ABA_R, COL_R, linhasR);
+  if (linhasQ) substituir_(ABA_Q, COL_Q, linhasQ);
+  return carregar_();
+}
+
+/* ---------------- Utilitários ---------------- */
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+
+function aba_(nome) {
+  const sh = ss_().getSheetByName(nome);
+  if (!sh) throw new Error('Aba "' + nome + '" não encontrada. Execute a função setup().');
+  return sh;
+}
+
+function ler_(nome, cols) {
+  const sh = aba_(nome);
+  const n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, cols.length).getValues()
+    .filter(r => r[0] !== '' && r[0] != null)
+    .map(r => {
+      const o = {};
+      cols.forEach((c, i) => { o[c] = norm_(r[i]); });
+      return o;
+    });
+}
+
+function anexar_(nome, linha) {
+  const sh = aba_(nome);
+  const r = sh.getLastRow() + 1;
+  if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 200);
+  sh.getRange(r, 1, 1, linha.length).setNumberFormat('@').setValues([linha]);
+}
+
+function substituir_(nome, cols, linhas) {
+  const sh = aba_(nome);
+  const last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, cols.length).clearContent();
+  if (!linhas.length) return;
+  const precisa = linhas.length + 1;
+  if (sh.getMaxRows() < precisa) sh.insertRowsAfter(sh.getMaxRows(), precisa - sh.getMaxRows());
+  sh.getRange(2, 1, linhas.length, cols.length).setNumberFormat('@').setValues(linhas);
+}
+
+function acharLinha_(sh, id) {
+  const n = sh.getLastRow();
+  if (n < 2) return -1;
+  const alvo = String(id == null ? '' : id);
+  if (!alvo) return -1;
+  const vals = sh.getRange(2, 1, n - 1, 1).getValues();
+  for (let i = 0; i < vals.length; i++) if (String(vals[i][0]) === alvo) return i + 2;
+  return -1;
+}
+
+function norm_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm:ss');
+  return v == null ? '' : v;
+}
+
+function bool_(v) { return v === true || /^(sim|true|1)$/i.test(String(v).trim()); }
+
+function agora_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'); }
+
+function novoId_(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+</script>
 
 <script>
 /* ============================================================
@@ -663,9 +1479,12 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
    desatualizado e ensina a corrigir; a URL colada é testada antes; restaurar traz as recorrências.
    Requer o Code.gs 2.0.
    V1.18.1 (21/12/2026): URL fixa atualizada para a nova implantação (a anterior deixou de existir).
+   V1.19 (30/12/2026): Quadro de ações, que veio do CGG (lá fica só para consulta). App no padrão dos
+   outros: aba Config. (aparência, letra, abas visíveis, senha, backup, Excel, URL e Apps Script), A− e A+
+   no topo, régua de escurecer, botão Sair e ESC duas vezes, filtros com quantidade. Requer o Code.gs 2.1.
    ============================================================ */
-const VERSAO = 'V1.18.1';
-const VERSAO_DATA = '21/12/2026';
+const VERSAO = 'V1.19';
+const VERSAO_DATA = '30/12/2026';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
 /* URL do Apps Script: GRAVADA AQUI NO CÓDIGO (API_URL_FIXA). É o único lugar
@@ -684,8 +1503,9 @@ let API_URL = API_URL_FIXA;
 const PRIO = '__prio';
 const TODAS = '__todas'; /* aba que reúne todas as tarefas, de todas as categorias */
 let SENHA = null;
-const API_MINIMA = 2; /* versão do Code.gs que este app espera */
-const S = { api: 0, versaoSrv: '', exigeSenha: true, categorias: [], tarefas: [], recorrencias: [], config: {}, aba: PRIO, busca: '', verConcluidas: false, privado: false, abertas: new Set() };
+const QUADRO = '__quadro', CFG = '__cfg';
+const API_MINIMA = 3; /* versão do Code.gs que este app espera */
+const S = { api: 0, versaoSrv: '', exigeSenha: true, categorias: [], tarefas: [], recorrencias: [], config: {}, aba: PRIO, filtro: 'fazer', busca: '', verConcluidas: false, privado: false, abertas: new Set() };
 const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
 const $ = s => document.querySelector(s);
@@ -859,7 +1679,6 @@ function urlValida(u) {
   return true;
 }
 $('#btnConfigUrl').onclick = async () => { if (await configurarUrl()) verificarAcesso(); };
-$('#btnConfigApp').onclick = () => abrirConfiguracoes();
 
 /* ---------------- Login / bloqueio ---------------- */
 async function entrar() {
@@ -912,11 +1731,10 @@ async function verificarAcesso(msgErro) {
   }
   $('#senha').focus();
 }
-verificarAcesso();
-
 function bloquear(msg) {
   SENHA = null;
   S.categorias = []; S.tarefas = []; S.recorrencias = []; S.busca = ''; S.abertas.clear();
+  qdCarregar([]); $('#qd-tela').innerHTML = '';
   $('#lista').innerHTML = ''; $('#concluidasWrap').innerHTML = ''; $('#abas').innerHTML = '';
   $('#busca').value = '';
   $('#modal').hidden = true;
@@ -925,7 +1743,7 @@ function bloquear(msg) {
   $('#loginErro').textContent = msg || '';
   $('#senha').focus();
 }
-$('#btnBloquear').onclick = () => bloquear();
+$('#btnBloquear').onclick = async () => { if (await qdPendente()) bloquear(); };
 
 function aplicarCarga(d) {
   S.api = Number(d.api) || 1; S.versaoSrv = d.versao || 'antiga';
@@ -941,7 +1759,10 @@ function aplicarCarga(d) {
   aplicarTema(S.config.tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   S.privado = S.config.privado === '1';
   aplicarPrivado();
-  if (S.aba !== PRIO && S.aba !== TODAS && !S.categorias.some(c => c.id === S.aba)) S.aba = PRIO;
+  aplicarEscuro(S.config.escuro);
+  qdCarregar(d.quadro);
+  if (![PRIO, TODAS, QUADRO, CFG].includes(S.aba) && !S.categorias.some(c => c.id === S.aba)) S.aba = PRIO;
+  if (abasOcultas().includes(S.aba)) S.aba = TODAS;
   render();
 }
 
@@ -950,16 +1771,29 @@ function tarefasDaAba(aba) {
   return S.tarefas.filter(t => aba === TODAS ? true : aba === PRIO ? t.prioritaria : t.categoriaId === aba);
 }
 
-function render() { renderAbas(); renderSelect(); renderCabecalho(); renderLista(); }
+/* Todas e Config. sempre aparecem; as outras podem ser ocultadas em Config. */
+const abasOcultas = () => String(S.config.abasOcultas || '').split(',').filter(Boolean);
+function render() {
+  const lista = S.aba !== QUADRO && S.aba !== CFG;
+  $('#formNova').hidden = !lista; $('#secLista').hidden = !lista;
+  $('#secQuadro').hidden = S.aba !== QUADRO; $('#secConfig').hidden = S.aba !== CFG;
+  renderAbas(); renderSelect();
+  if (lista) { renderCabecalho(); renderLista(); }
+  else if (S.aba === QUADRO) qdDesenhar();
+  else renderConfig();
+}
 
 function renderAbas() {
   const qt = aba => tarefasDaAba(aba).filter(t => !t.concluida).length;
   let h = `<button class="aba ${S.aba === TODAS ? 'ativa' : ''}" data-aba="${TODAS}" type="button">${ic('notes')}Todas<span class="qt">${qt(TODAS)}</span></button>`;
-  h += `<button class="aba aba-prio ${S.aba === PRIO ? 'ativa' : ''}" data-aba="${PRIO}" type="button">${ic('star')}Prioritárias<span class="qt">${qt(PRIO)}</span></button>`;
-  S.categorias.forEach(c => {
+  const oc = abasOcultas();
+  if (!oc.includes(PRIO)) h += `<button class="aba aba-prio ${S.aba === PRIO ? 'ativa' : ''}" data-aba="${PRIO}" type="button">${ic('star')}Prioritárias<span class="qt">${qt(PRIO)}</span></button>`;
+  S.categorias.filter(c => !oc.includes(c.id)).forEach(c => {
     h += `<button class="aba ${S.aba === c.id ? 'ativa' : ''}" data-aba="${c.id}" type="button">${esc(c.nome)}<span class="qt">${qt(c.id)}</span></button>`;
   });
   h += `<button class="aba aba-nova" id="btnNovaCat" type="button">${ic('plus')}Categoria</button>`;
+  if (!oc.includes(QUADRO)) h += `<button class="aba ${S.aba === QUADRO ? 'ativa' : ''}" data-aba="${QUADRO}" type="button">Quadro<span class="qt">${qd.itens.filter(i => !i.ok).length}</span></button>`;
+  h += `<button class="aba ${S.aba === CFG ? 'ativa' : ''}" data-aba="${CFG}" type="button">⚙ Config.</button>`;
   $('#abas').innerHTML = h;
 }
 
@@ -967,7 +1801,7 @@ function renderSelect() {
   const sel = $('#novaCat'), atual = sel.value;
   sel.innerHTML = S.categorias.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
   if (S.categorias.some(c => c.id === atual)) sel.value = atual;
-  else if (S.aba !== PRIO && S.aba !== TODAS) sel.value = S.aba;
+  else if (S.categorias.some(c => c.id === S.aba)) sel.value = S.aba;
 }
 
 function renderCabecalho() {
@@ -996,16 +1830,23 @@ function renderLista() {
     (peso(b) - peso(a)) || String(b.criadoEm).localeCompare(String(a.criadoEm)));
   const feitas = lst.filter(t => t.concluida).sort((a, b) => String(b.concluidoEm).localeCompare(String(a.concluidoEm)));
 
+  const F = [['fazer', 'A fazer', pend.length], ['destaque', 'Destaques', pend.filter(t => t.destaque).length], ['feitas', 'Concluídas', feitas.length], ['todas', 'Todas', lst.length]];
+  $('#filtros').innerHTML = F.map(([k, n, q2]) => `<button type="button" data-filtro="${k}" aria-pressed="${S.filtro === k}">${n} (${q2})</button>`).join('');
+  const mostra = S.filtro === 'destaque' ? pend.filter(t => t.destaque) : S.filtro === 'feitas' ? [] : pend;
+  const abertas = S.verConcluidas || S.filtro === 'feitas' || S.filtro === 'todas';
+
   const cab = rot => `<div class="lista-cab"><span class="c-estrela"></span><span class="c-tarefa">Tarefa</span><span class="c-data">${rot}</span></div>`;
-  $('#lista').innerHTML = pend.length ? `<div class="lista-box">${cab('Lançamento')}${pend.map(cardHTML).join('')}</div>` :
+  $('#lista').innerHTML = S.filtro === 'feitas' ? (feitas.length ? '' : '<div class="vazio">Nenhuma tarefa concluída aqui.</div>') :
+    mostra.length ? `<div class="lista-box">${cab('Lançamento')}${mostra.map(cardHTML).join('')}</div>` :
+    S.filtro === 'destaque' ? '<div class="vazio">Nenhuma tarefa em destaque aqui.</div>' :
     `<div class="vazio">${q ? 'Nenhuma tarefa encontrada para essa busca.' :
       S.aba === TODAS ? 'Nenhuma tarefa pendente. Use o campo acima para adicionar a primeira.' :
       S.aba === PRIO ? 'Nenhuma tarefa prioritária pendente. Marque a estrela de uma tarefa para ela aparecer aqui.' :
       'Nenhuma tarefa pendente nesta categoria.'}</div>`;
 
-  $('#concluidasWrap').innerHTML = feitas.length ?
-    `<button class="toggle-done" id="toggleDone" type="button" aria-expanded="${S.verConcluidas}">${ic('chev')}Concluídas (${feitas.length})</button>
-     ${S.verConcluidas ? `<div class="lista-box">${cab('Conclusão')}${feitas.map(cardHTML).join('')}</div>` : ''}` : '';
+  $('#concluidasWrap').innerHTML = feitas.length && S.filtro !== 'destaque' ?
+    `<button class="toggle-done" id="toggleDone" type="button" aria-expanded="${abertas}" ${S.filtro === 'fazer' ? '' : 'disabled style="cursor:default;color:var(--mut)"'}>${ic('chev')}Concluídas (${feitas.length})</button>
+     ${abertas ? `<div class="lista-box">${cab('Conclusão')}${feitas.map(cardHTML).join('')}</div>` : ''}` : '';
 }
 
 /* Data à direita da linha: sempre a data do lançamento (dd/mm/aaaa). A hora aparece ao passar o mouse e no detalhe. */
@@ -1435,6 +2276,8 @@ async function excluirTarefa(id) {
     .then(() => toast('Tarefa excluída.')).catch(() => {});
 }
 
+$('#filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { S.filtro = b.dataset.filtro; renderLista(); } };
+
 /* ---------------- Busca ---------------- */
 $('#busca').addEventListener('input', e => { S.busca = e.target.value; renderLista(); });
 
@@ -1495,9 +2338,9 @@ function aplicarFonte(v) {
   v = FONTE_NIVEIS.includes(Number(v)) ? Number(v) : 100;
   document.documentElement.style.zoom = v === 100 ? '' : String(v / 100);
   S.config.fonte = String(v);
-  const at = $('#fonteAtual'); if (at) at.textContent = v + '%';
+  $('#fonteAtual').textContent = v + '%';
   const k = FONTE_NIVEIS.indexOf(v);
-  if ($('#btnFonteMenos')) { $('#btnFonteMenos').disabled = k <= 0; $('#btnFonteMais').disabled = k >= FONTE_NIVEIS.length - 1; }
+  $('#btnFonteMenos').disabled = $('#btnMenos').disabled = k <= 0; $('#btnFonteMais').disabled = $('#btnMais').disabled = k >= FONTE_NIVEIS.length - 1;
   return v;
 }
 function mudarFonte(dir) {
@@ -1508,83 +2351,323 @@ function mudarFonte(dir) {
   salvarConfig('fonte', String(v));
 }
 
-/* Configurações (engrenagem): aparência + URL do Apps Script */
-async function abrirConfiguracoes() {
-  const pOk = modal({ titulo: 'Configurações', ok: 'Salvar', cancelar: 'Fechar', html: `
-    <p class="cfg-secao">Aparência</p>
-    <p class="mut" style="font-size:13px">Escolha o estilo visual. Muda na hora e fica salvo na planilha, para todos os seus aparelhos. Também dá para trocar pelo botão da paleta no topo; o botão da lua continua alternando claro e escuro.</p>
-    <div class="estilo-grid" id="estiloGrid"></div>
-    <p class="cfg-secao" style="margin-top:10px">Tamanho da letra</p>
-    <div class="fonte-cfg">
-      <button class="btn btn-sec" type="button" id="btnFonteMenos">A−</button>
-      <strong id="fonteAtual">100%</strong>
-      <button class="btn btn-sec" type="button" id="btnFonteMais">A+</button>
-      <button class="btn btn-sec" type="button" id="btnFonteNormal">Normal</button>
-    </div>
-    <p class="mut" style="font-size:13px">Aumenta ou diminui tudo na tela de uma vez. Fica salvo na planilha. No celular, também dá para aproximar com dois dedos.</p>
-    <p class="cfg-secao" style="margin-top:10px">URL do Apps Script</p>
-    <p class="mut" style="font-size:13px">Já está gravada no código do app. Só troque se tiver criado uma <b>nova implantação</b>; vale até fechar a página (para ficar definitiva, a URL nova precisa ir para o código).</p>
-    <label class="campo">URL<input id="mUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(API_URL)}"></label>
-    <p class="mut" style="font-size:13px">Servidor: <b>${esc(S.versaoSrv)}</b>${S.api >= API_MINIMA ? ' (atualizado)' : ' (precisa atualizar)'} · App: <b>${VERSAO}</b></p>` });
-  renderEstilos();
-  aplicarFonte(S.config.fonte);
-  $('#btnFonteMenos').onclick = () => mudarFonte(-1);
-  $('#btnFonteMais').onclick = () => mudarFonte(1);
-  $('#btnFonteNormal').onclick = () => mudarFonte(0);
-  $('#estiloGrid').addEventListener('click', e => {
-    const b = e.target.closest('[data-estilo-op]');
-    if (b) aplicarEstilo(b.dataset.estiloOp, true);
-  });
-  if (!(await pOk)) return;
-  const u = $('#mUrl').value.trim();
-  if (u === API_URL) return;
-  if (await trocarUrl(u)) verificarAcesso();
+/* ---------------- Aba Config. ---------------- */
+function renderConfig() {
+  renderEstilos(); aplicarFonte(S.config.fonte);
+  const oc = abasOcultas();
+  $('#cfgAbas').innerHTML = [[PRIO, 'Prioritárias'], ...S.categorias.map(c => [c.id, c.nome]), [QUADRO, 'Quadro']]
+    .map(([id, n]) => `<label class="cfg-aba"><input type="checkbox" value="${esc(id)}" ${oc.includes(id) ? '' : 'checked'}>${esc(n)}</label>`).join('');
+  $('#cfgUrl').value = API_URL;
+  $('#cfgServidor').innerHTML = `Servidor: <b>${esc(S.versaoSrv)}</b>${S.api >= API_MINIMA ? ' (atualizado)' : ' (precisa atualizar)'} · App: <b>${VERSAO}</b>.`;
+}
+$('#btnFonteMenos').onclick = $('#btnMenos').onclick = () => mudarFonte(-1);
+$('#btnFonteMais').onclick = $('#btnMais').onclick = () => mudarFonte(1);
+$('#btnFonteNormal').onclick = () => mudarFonte(0);
+$('#estiloGrid').addEventListener('click', e => { const b = e.target.closest('[data-estilo-op]'); if (b) aplicarEstilo(b.dataset.estiloOp, true); });
+$('#cfgAbas').onchange = () => {
+  S.config.abasOcultas = [...$('#cfgAbas').querySelectorAll('input:not(:checked)')].map(i => i.value).join(',');
+  renderAbas(); salvarConfig('abasOcultas', S.config.abasOcultas);
+};
+$('#btnCfgUrl').onclick = async () => { const u = $('#cfgUrl').value.trim(); if (u === API_URL) return toast('Já está usando esta URL.'); if (await qdPendente() && await trocarUrl(u)) verificarAcesso(); };
+function baixar(nome, conteudo, tipo) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo })); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+$('#btnBaixarApp').onclick = async () => {
+  const u = $('#cfgUrl').value.trim(); if (!urlValida(u)) return;
+  try {
+    const h = await (await fetch(location.href, { cache: 'no-store' })).text();
+    const novo = h.replace(/(const API_URL_FIXA = ')[^']*'/, (_, a) => a + u + "'");
+    if (!novo.includes("const API_URL_FIXA = '" + u + "'")) throw 0;
+    baixar('index.html', novo, 'text/html'); toast('Baixado. Agora suba o index.html no GitHub.');
+  } catch (e) { toast('Não consegui montar o arquivo. Abra o app pelo endereço publicado e tente de novo.', 'erro'); }
+};
+$('#btnCopiarGs').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#codigoGs').textContent); toast('Apps Script copiado.'); }
+  catch (e) { baixar('Code.gs', $('#codigoGs').textContent, 'text/plain'); toast('Não deu para copiar, então baixei o Code.gs.'); }
+};
+/* Excel: a biblioteca só é baixada quando o botão é usado */
+$('#btnExcel').onclick = async () => {
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; x.onload = ok; x.onerror = () => no(new Error('Não consegui baixar a biblioteca do Excel. Confira a internet.')); document.head.appendChild(x); });
+    const wb = XLSX.utils.book_new(), sn = v => v ? 'Sim' : 'Não', br = d => { const x = parseDt(d); return x ? x.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''; };
+    const aba = (nome, cols, larg, linhas) => { const w = XLSX.utils.aoa_to_sheet([cols, ...linhas]); w['!cols'] = larg.map(wch => ({ wch })); XLSX.utils.book_append_sheet(wb, w, nome); };
+    aba('Tarefas', ['Tarefa', 'Detalhes', 'Categoria', 'Prioritária', 'Destaque', 'Situação', 'Lançada em', 'Concluída em'], [50, 40, 16, 11, 11, 12, 17, 17],
+      S.tarefas.map(t => [t.titulo, t.descricao, nomeCat(t.categoriaId), sn(t.prioritaria), sn(t.destaque), t.concluida ? 'Concluída' : 'A fazer', br(t.criadoEm), br(t.concluidoEm)]));
+    aba('Quadro', ['Ordem', 'Ação', 'Situação', 'Forma'], [8, 60, 12, 12],
+      qd.itens.slice().sort((a, b) => b.w * b.h - a.w * a.h).map((i, n) => [n + 1, i.t || '(sem texto)', i.ok ? 'Feito' : 'A fazer', i.f === 'c' ? 'Círculo' : 'Retângulo']));
+    XLSX.writeFile(wb, `agenda-${agoraLocal().slice(0, 10)}.xlsx`);
+  } catch (e) { toast(e.message, 'erro'); }
+};
+
+/* ---------------- Escurecer a tela ---------------- (100 ainda deixa ver um pouco, para dar para voltar) */
+function aplicarEscuro(v) {
+  v = Math.min(100, Math.max(0, Math.round(Number(v) || 0)));
+  $('#escurecer').style.opacity = v * .0088; $('#escuroFaixa').value = v; $('#escuroNum').textContent = v + '%';
+  return v;
+}
+$('#escuroFaixa').oninput = e => aplicarEscuro(e.target.value);
+$('#escuroFaixa').onchange = e => { S.config.escuro = String(aplicarEscuro(e.target.value)); salvarConfig('escuro', S.config.escuro); };
+
+/* ---------------- Saída de segurança ---------------- */
+let saindo = false, tEsc = 0;
+async function sair() {
+  $('#cortina').hidden = false; document.title = 'Google';       // cobre a tela na hora
+  if (saindo) return; saindo = true;
+  if (!$('#app').hidden && qdSujo()) await Promise.race([qdSalvar(), new Promise(r => setTimeout(r, 5000))]);
+  await Promise.race([fila, new Promise(r => setTimeout(r, 4000))]);
+  location.replace('https://www.google.com');
+}
+$('#btnSair').onclick = sair;
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const n = Date.now(); if (n - tEsc < 500) sair(); tEsc = n; }, true);
+/* Antes de bloquear, trocar de URL ou restaurar: grava o que falta do quadro */
+async function qdPendente() {
+  for (let n = 0; n < 40 && qd.salvando; n++) await new Promise(r => setTimeout(r, 250));
+  if (!qdSujo() || await qdSalvar()) return true;
+  toast('Há mudanças do quadro que não foram salvas. Tente salvar de novo antes.', 'erro'); return false;
 }
 
+/* ---------------- Quadro de ações (V1.19) ----------------
+   Veio do CGG, que agora só consulta. Tamanho da forma = relevância. Cada forma é uma linha da aba
+   "Quadro" da planilha e é gravada sozinha: mexer numa não regrava as outras. O que ainda não foi
+   salvo fica em qd.mudou / qd.saiu e continua na tela até o servidor confirmar. */
+const QD_MIN = 64, QD_MAX = 640;
+const qd = { itens: [], sel: null, mudou: new Set(), saiu: new Set(), timer: null, salvando: false, falhou: false, arrasto: null, tudo: false, escala: 1 };
+const g = id => document.getElementById(id);
+const qdSujo = () => qd.mudou.size + qd.saiu.size > 0;
+const qdItem = () => qd.itens.find(i => i.id === qd.sel);
+const qdLim = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)));
+const qdDoServidor = f => ({ id: f.id, f: f.forma, x: f.x, y: f.y, w: f.largura, h: f.altura, t: f.texto, ok: f.feito });
+const qdParaServidor = i => ({ id: i.id, texto: i.t, forma: i.f, x: i.x, y: i.y, largura: i.w, altura: i.h, feito: i.ok });
+
+function qdCarregar(lista) {
+  clearTimeout(qd.timer);
+  Object.assign(qd, { itens: (lista || []).map(qdDoServidor), sel: null, mudou: new Set(), saiu: new Set(), falhou: false, arrasto: null });
+}
+function qdStatus() {
+  g('qd-status').textContent = qd.salvando ? 'salvando…' : qd.falhou ? '● NÃO SALVO' : qdSujo() ? '● alterações não salvas' : qd.itens.length ? '✓ salvo' : '';
+  g('qd-tentar').hidden = !qd.falhou || qd.salvando;
+}
+function qdMudou(id) { qd.mudou.add(id); qd.falhou = false; qdDesenhar(); qdAgendar(); }
+function qdAgendar() { clearTimeout(qd.timer); qd.timer = setTimeout(qdSalvar, 1200); }
+async function qdSalvar() {
+  clearTimeout(qd.timer);
+  if (!qdSujo()) return true;
+  if (qd.salvando || qd.arrasto) { qdAgendar(); return false; }
+  qd.salvando = true; qd.falhou = false; qdStatus(); sync(+1);
+  let erro = null;
+  try {
+    for (const id of [...qd.saiu]) { await api('excluirForma', { id }); qd.saiu.delete(id); }
+    for (const id of [...qd.mudou]) {
+      const it = qd.itens.find(i => i.id === id);
+      qd.mudou.delete(id);                      // se mudar durante o envio, volta para a lista
+      if (!it) continue;
+      try { await api('salvarForma', qdParaServidor(it)); } catch (e) { if (qd.itens.includes(it)) qd.mudou.add(id); throw e; }
+    }
+  } catch (e) { erro = e; }
+  qd.salvando = false; sync(-1, !!erro);
+  if (erro) { qd.falhou = true; toast('O quadro não foi salvo: ' + erro.message, 'erro'); }
+  else if (qdSujo()) qdAgendar();
+  renderAbas(); qdStatus();
+  return !qdSujo();
+}
+function qdDesenhar() {
+  const tela = g('qd-tela'), vivos = new Set(qd.itens.map(i => i.id));
+  [...tela.children].forEach(el => { if (!vivos.has(el.dataset.id)) el.remove(); });
+  const els = new Map([...tela.children].map(el => [el.dataset.id, el]));
+  qd.itens.forEach(it => {
+    let el = els.get(it.id);
+    if (!el) {
+      el = document.createElement('div');
+      el.dataset.id = it.id; el.tabIndex = 0; el.setAttribute('role', 'button');
+      el.innerHTML = '<span class="qd-txt"></span><span class="qd-alca" aria-hidden="true">⤡</span>';
+      tela.appendChild(el);
+    }
+    qdPintar(el, it);
+  });
+  g('qd-vazio').hidden = qd.itens.length > 0;
+  qdMedidas(); qdBarra(); qdStatus();
+}
+function qdPintar(el, it){
+    el.className = `qd-item ${it.f}${it.ok ? ' ok' : ''}${it.id === qd.sel ? ' sel' : ''}`;
+    el.style.left = it.x + 'px'; el.style.top = it.y + 'px'; el.style.width = it.w + 'px'; el.style.height = it.h + 'px';
+    el.setAttribute('aria-label', `${it.f === 'c' ? 'Círculo' : 'Retângulo'}: ${it.t || 'sem texto'}${it.ok ? ' (feito)' : ''}`);
+    qdAjustarLetra(el, it);
+}
+// A letra cresce e diminui junto com a forma, até caber inteira
+function qdAjustarLetra(el, it){
+    const sp = el.firstElementChild, txt = it.t ? (it.ok ? '✓ ' : '') + it.t : 'escreva a ação';
+    if (!el.offsetWidth) return;                                   // aba oculta: mede ao abrir
+    const chave = `${it.f}|${it.w}|${it.h}|${txt}`;
+    if (el._qd === chave) return;
+    el._qd = chave;
+    sp.textContent = txt; sp.classList.toggle('vazio', !it.t);
+    const lw = it.f === 'c' ? it.w * .72 : it.w - 20, lh = it.f === 'c' ? it.h * .66 : it.h - 14;
+    sp.style.width = lw + 'px'; sp.style.maxHeight = 'none'; sp.style.overflowWrap = 'normal';
+    let f = Math.round(Math.max(13, Math.min(38, Math.min(it.w, it.h * 1.4) / 5)));
+    for (; f > 9; f--) { sp.style.fontSize = f + 'px'; if (sp.offsetHeight <= lh && sp.scrollWidth <= Math.ceil(lw) + 1) break; }
+    sp.style.fontSize = f + 'px'; sp.style.overflowWrap = 'anywhere'; sp.style.maxHeight = lh + 'px';
+    el.title = it.t;
+}
+function qdMedidas(){
+    const a = g('qd-area'), tela = g('qd-tela'), folga = g('qd-folga');
+    if (!a.clientWidth) return;
+    const mx = Math.max(0, ...qd.itens.map(i => i.x + i.w)) + 24, my = Math.max(0, ...qd.itens.map(i => i.y + i.h)) + 24;
+    const e = qd.escala = qd.tudo && qd.itens.length ? Math.min(1, a.clientWidth / mx, a.clientHeight / my) : 1;
+    tela.style.transform = e === 1 ? '' : `scale(${e})`;
+    const W = Math.max(mx, Math.floor(a.clientWidth / e) - 1), H = Math.max(my, Math.floor(a.clientHeight / e) - 1);
+    tela.style.width = W + 'px'; tela.style.height = H + 'px';
+    folga.style.width = Math.floor(W * e) + 'px'; folga.style.height = Math.floor(H * e) + 'px';
+    a.style.overflow = qd.tudo ? 'hidden' : 'auto';
+    if (qd.tudo) { a.scrollLeft = 0; a.scrollTop = 0; }
+}
+function qdBarra() {
+  const it = qdItem(), inp = g('qd-texto');
+  document.querySelectorAll('#qd-barra [data-qd]').forEach(b => b.disabled = !it);
+  inp.disabled = !it;
+  if (!it) inp.value = ''; else if (inp.value !== it.t) inp.value = it.t;
+  inp.placeholder = it ? 'O que precisa ser feito?' : 'Crie ou toque em uma forma para escrever';
+  g('qd-ok').textContent = it && it.ok ? '↺ Reabrir' : '✓ Feito';
+  g('qd-forma').textContent = it && it.f === 'c' ? 'Virar retângulo' : it ? 'Virar círculo' : 'Trocar forma';
+  const v = g('qd-ver'); v.textContent = qd.tudo ? 'Tamanho real' : 'Ver tudo'; v.setAttribute('aria-pressed', String(qd.tudo));
+}
+function qdSelecionar(id) { qd.sel = id; qdDesenhar(); }
+// Primeiro espaço livre na parte visível; se não houver, desce
+function qdLugar(w, h){
+    const a = g('qd-area'), e = qd.escala, x0 = Math.round(a.scrollLeft / e) + 16, y0 = Math.round(a.scrollTop / e) + 16;
+    const larg = Math.max(w + 1, a.clientWidth / e - 32);
+    for (let y = y0; y < y0 + 20000; y += 20)
+        for (let x = x0; x + w <= x0 + larg; x += 20)
+            if (!qd.itens.some(i => x < i.x + i.w + 12 && x + w + 12 > i.x && y < i.y + i.h + 12 && y + h + 12 > i.y)) return { x, y };
+    return { x: x0, y: y0 };
+}
+function qdNovo(f) {
+  const w = f === 'c' ? 140 : 190, h = f === 'c' ? 140 : 96, p = qdLugar(w, h);
+  const it = { id: novoId('q'), f, x: p.x, y: p.y, w, h, t: '', ok: false };
+  qd.itens.push(it); qd.sel = it.id; qdMudou(it.id);
+  const a = g('qd-area'), e = qd.escala;
+  if ((it.y + h) * e > a.scrollTop + a.clientHeight) a.scrollTop = (it.y + h) * e - a.clientHeight + 20;
+  g('qd-texto').focus({ preventScroll: true });
+}
+function qdTamanho(k) {
+  const it = qdItem(); if (!it) return;
+  const w = qdLim(it.w * k, QD_MIN, QD_MAX), h = it.f === 'c' ? w : qdLim(it.h * k, QD_MIN, QD_MAX);
+  if (w === it.w && h === it.h) return;
+  it.x = Math.max(0, Math.round(it.x + (it.w - w) / 2)); it.y = Math.max(0, Math.round(it.y + (it.h - h) / 2));
+  it.w = w; it.h = h; qdMudou(it.id);
+}
+function qdForma() {
+  const it = qdItem(); if (!it) return;
+  if (it.f === 'c') { it.f = 'r'; it.h = qdLim(it.w * .62, QD_MIN, QD_MAX); } else { it.f = 'c'; it.h = it.w; }
+  qdMudou(it.id);
+}
+async function qdExcluir() {
+  const it = qdItem(); if (!it) return;
+  if (it.t && !(await modal({ titulo: 'Excluir do quadro', ok: 'Excluir', perigo: true, html: `<p>Excluir <b>${esc(it.t)}</b> do quadro?</p>` }))) return;
+  qd.itens = qd.itens.filter(i => i !== it); qd.sel = null;
+  qd.mudou.delete(it.id); qd.saiu.add(it.id); qd.falhou = false;
+  qdDesenhar(); qdAgendar();
+}
+g('qd-novo-c').onclick = () => qdNovo('c');
+g('qd-novo-r').onclick = () => qdNovo('r');
+g('qd-ver').onclick = () => { qd.tudo = !qd.tudo; qdDesenhar(); };
+g('qd-tentar').onclick = qdSalvar;
+g('qd-menor').onclick = () => qdTamanho(1 / 1.2);
+g('qd-maior').onclick = () => qdTamanho(1.2);
+g('qd-forma').onclick = qdForma;
+g('qd-ok').onclick = () => { const it = qdItem(); if (it) { it.ok = !it.ok; qdMudou(it.id); } };
+g('qd-excluir').onclick = qdExcluir;
+g('qd-texto').oninput = e => { const it = qdItem(); if (it) { it.t = e.target.value; qdMudou(it.id); } };
+g('qd-texto').onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.target.blur(); if (e.key === 'Enter') { e.preventDefault(); qdSelecionar(null); } } };
+(function () {
+  const area = g('qd-area'), tela = g('qd-tela');
+  let moveu = false, jaSel = false;
+  area.addEventListener('pointerdown', e => {
+    moveu = false; jaSel = false;
+    const el = e.target.closest('.qd-item');
+    if (!el) { if (e.target === tela || e.target === area) qdSelecionar(null); return; }
+    if (e.button > 0 || qd.arrasto) return;
+    const it = qd.itens.find(i => i.id === el.dataset.id); if (!it) return;
+    jaSel = qd.sel === it.id;
+    const r = tela.getBoundingClientRect().width / tela.offsetWidth || 1;    // zoom da letra × Ver tudo
+    qd.arrasto = { pid: e.pointerId, el, it, r, mx: e.clientX, my: e.clientY, o: { ...it }, alca: !!e.target.closest('.qd-alca') };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!jaSel) { qd.sel = it.id; qdDesenhar(); }
+  });
+  area.addEventListener('pointermove', e => {
+    const a = qd.arrasto; if (!a || e.pointerId !== a.pid) return;
+    const dx = (e.clientX - a.mx) / a.r, dy = (e.clientY - a.my) / a.r;
+    if (!moveu && Math.hypot(dx, dy) < 5) return;
+    moveu = true;
+    if (a.alca) {
+      if (a.it.f === 'c') a.it.w = a.it.h = qdLim(a.o.w + (dx + dy) / 2, QD_MIN, QD_MAX);
+      else { a.it.w = qdLim(a.o.w + dx, QD_MIN, QD_MAX); a.it.h = qdLim(a.o.h + dy, QD_MIN, QD_MAX); }
+    } else { a.it.x = qdLim(a.o.x + dx, 0, 6000); a.it.y = qdLim(a.o.y + dy, 0, 6000); }
+    qdPintar(a.el, a.it);
+  });
+  const fim = e => {
+    const a = qd.arrasto; if (!a || e.pointerId !== a.pid) return;
+    qd.arrasto = null;
+    if (moveu) qdMudou(a.it.id); else qdDesenhar();
+  };
+  area.addEventListener('pointerup', fim);
+  area.addEventListener('pointercancel', fim);
+  area.addEventListener('click', e => { if (e.target.closest('.qd-item') && jaSel && !moveu) g('qd-texto').focus({ preventScroll: true }); });
+  area.addEventListener('keydown', e => {
+    const el = e.target.closest('.qd-item'); if (!el) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); qdSelecionar(el.dataset.id); g('qd-texto').focus({ preventScroll: true }); return; }
+    if (e.key === 'Delete') { e.preventDefault(); qdSelecionar(el.dataset.id); qdExcluir(); return; }
+    const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key]; if (!d) return;
+    e.preventDefault(); qd.sel = el.dataset.id; const it = qdItem(); if (!it) return;
+    it.x = Math.max(0, it.x + d[0]); it.y = Math.max(0, it.y + d[1]); qdMudou(it.id);
+  });
+  window.addEventListener('resize', () => { if (area.clientWidth) qdMedidas(); });
+})();
+
 /* ---------------- Modo privado ---------------- */
-const prot = $('#protegido');
-let revTmr;
+const prots = [...document.querySelectorAll('.protegido')];
 function aplicarPrivado() {
   document.body.classList.toggle('privado', S.privado);
   const b = $('#btnPrivado');
   b.setAttribute('aria-pressed', String(S.privado));
   b.innerHTML = ic(S.privado ? 'eyeoff' : 'eye');
   b.title = (S.privado ? 'Modo privado LIGADO' : 'Modo privado desligado') + ' — atalho P';
-  prot.classList.remove('revelado');
+  prots.forEach(p => p.classList.remove('revelado'));
 }
 function alternarPrivado() {
   S.privado = !S.privado; aplicarPrivado();
-  toast(S.privado ? 'Modo privado ligado: a lista só aparece com o mouse sobre ela.' : 'Modo privado desligado.');
+  toast(S.privado ? 'Modo privado ligado: o conteúdo só aparece com o mouse sobre ele.' : 'Modo privado desligado.');
   salvarConfig('privado', S.privado ? '1' : '0');
 }
 $('#btnPrivado').onclick = alternarPrivado;
-prot.addEventListener('mouseenter', () => prot.classList.add('revelado'));
-prot.addEventListener('mouseleave', () => prot.classList.remove('revelado'));
-prot.addEventListener('pointerdown', e => {
-  if (e.pointerType !== 'mouse' && S.privado && !prot.classList.contains('revelado')) {
-    prot.classList.add('revelado');
-    clearTimeout(revTmr);
-    revTmr = setTimeout(() => prot.classList.remove('revelado'), 15000);
-  }
+prots.forEach(prot => {
+  let revTmr;
+  prot.addEventListener('mouseenter', () => prot.classList.add('revelado'));
+  prot.addEventListener('mouseleave', () => prot.classList.remove('revelado'));
+  prot.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' && S.privado && !prot.classList.contains('revelado')) {
+      prot.classList.add('revelado');
+      clearTimeout(revTmr);
+      revTmr = setTimeout(() => prot.classList.remove('revelado'), 15000);
+    }
+  });
 });
-window.addEventListener('blur', () => prot.classList.remove('revelado'));
-document.addEventListener('visibilitychange', () => { if (document.hidden) prot.classList.remove('revelado'); });
+window.addEventListener('blur', () => prots.forEach(p => p.classList.remove('revelado')));
+document.addEventListener('visibilitychange', () => { if (document.hidden) prots.forEach(p => p.classList.remove('revelado')); });
 
 /* ---------------- Backup e restauração ---------------- */
-$('#btnBackup').onclick = async () => {
+async function baixarBackup() {
+  if (!(await qdPendente())) return false;
   sync(+1);
   try {
     const d = await api('backup'); sync(-1);
     d.versaoApp = VERSAO;
-    const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `agenda-backup-${agoraLocal().replace(/[: ]/g, '-').slice(0, 16)}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-    toast(`Backup baixado: ${d.categorias.length} categorias, ${d.tarefas.length} tarefas.`);
-  } catch (e) { sync(-1, true); toast(e.message, 'erro'); }
-};
+    baixar(`agenda-backup-${agoraLocal().replace(/[: ]/g, '-').slice(0, 16)}.json`, JSON.stringify(d, null, 2), 'application/json');
+    toast(`Backup baixado: ${d.categorias.length} categorias, ${d.tarefas.length} tarefas, ${(d.quadro || []).length} ações no quadro.`);
+    return true;
+  } catch (e) { sync(-1, true); toast(e.message, 'erro'); return false; }
+}
+$('#btnBackup').onclick = baixarBackup;
 
 $('#btnRestaurar').onclick = () => $('#arqRestaurar').click();
 $('#arqRestaurar').addEventListener('change', async e => {
@@ -1597,11 +2680,12 @@ $('#arqRestaurar').addEventListener('change', async e => {
   const ok = await modal({ titulo: 'Restaurar backup', ok: 'Restaurar', perigo: true, html: `
     <p>Backup gerado <b>${esc(fmtRel(d.geradoEm))}</b> com <b>${d.categorias.length}</b> categorias e <b>${d.tarefas.length}</b> tarefas.</p>
     <p>Os dados atuais serão <b>substituídos</b> pelos do arquivo.</p>
-    <p class="mut" style="font-size:13px">Antes de substituir, uma cópia dos dados atuais é salva automaticamente na planilha (abas "BKP …").</p>` });
+    <p class="mut" style="font-size:13px">Antes de substituir, o app baixa um backup do que existe agora e guarda uma cópia na planilha (abas "BKP …").</p>` });
   if (!ok) return;
+  if (!(await baixarBackup())) return toast('Nada foi restaurado: não consegui baixar o backup do estado atual.', 'erro');
   sync(+1);
   try {
-    const r = await api('restaurar', { categorias: d.categorias, tarefas: d.tarefas, recorrencias: d.recorrencias });
+    const r = await api('restaurar', { categorias: d.categorias, tarefas: d.tarefas, recorrencias: d.recorrencias, quadro: d.quadro });
     sync(-1); aplicarCarga(r); toast('Backup restaurado.');
   } catch (err) { sync(-1, true); toast(err.message, 'erro'); }
 });
@@ -1694,16 +2778,21 @@ function toast(msg, tipo = '', acao) {
 /* ---------------- Atalhos de teclado ---------------- */
 document.addEventListener('keydown', e => {
   if ($('#app').hidden || !$('#modal').hidden) return;
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range') { if (e.key === 'Escape') e.target.blur(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k === 'n') { e.preventDefault(); $('#novoTitulo').focus(); }
-  else if (k === '/') { e.preventDefault(); $('#busca').focus(); }
+  if (k === '+' || k === '=') mudarFonte(1);
+  else if (k === '-') mudarFonte(-1);
   else if (k === 'p') alternarPrivado();
+  else if (S.aba === QUADRO || S.aba === CFG) return;
+  else if (k === 'n') { e.preventDefault(); $('#novoTitulo').focus(); }
+  else if (k === '/') { e.preventDefault(); $('#busca').focus(); }
 });
 
 /* Aviso ao fechar a página com algo ainda sendo salvo */
-window.addEventListener('beforeunload', e => { if (pend > 0) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (!saindo && (pend > 0 || qdSujo())) { e.preventDefault(); e.returnValue = ''; } });
+
+verificarAcesso();
 </script>
 </body>
 </html>
