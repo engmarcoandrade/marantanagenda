@@ -448,10 +448,24 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
 #qd-vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mut);font-size:14px;pointer-events:none}
 .qd-item{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--sup);color:var(--txt);border:2.5px solid var(--acc);border-radius:12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--sombra)}
 .qd-item.c{border-radius:50%;background:var(--acc-soft)}
+.qd-item[data-cor]{background:var(--qc);color:var(--qt);border-color:var(--qb)}
+.qd-item[data-cor] .qd-txt.vazio{color:inherit}
+[data-cor="azul"]{--qc:#1d4ed8;--qt:#fff;--qb:#12327f}
+[data-cor="celeste"]{--qc:#9bd1ff;--qt:#0b1a2b;--qb:#3f86c4}
+[data-cor="amarelo"]{--qc:#ffd42a;--qt:#1b1600;--qb:#a88600}
+[data-cor="vermelho"]{--qc:#d12f2f;--qt:#fff;--qb:#7d1414}
+[data-cor="grafite"]{--qc:#3a424e;--qt:#fff;--qb:#12161c}
+[data-theme="dark"] .qd-item[data-cor]{border-color:rgba(255,255,255,.55)}
+.qd-cores{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.qd-cor{width:30px;height:30px;padding:0;border-radius:8px;border:2px solid var(--qb,var(--bor));background:var(--qc,var(--sup));color:var(--qt,var(--txt));font-size:15px;font-weight:800;line-height:1}
+.qd-cor[aria-pressed="true"]{outline:3px solid var(--txt);outline-offset:2px}
+.qd-cor:disabled{opacity:.45;cursor:default}
+#qd-corNome{min-width:84px;color:var(--mut)}
 .qd-item:active{cursor:grabbing}
 .qd-item:focus{outline:none}
 .qd-item.sel,.qd-item:focus-visible{outline:3px solid var(--txt);outline-offset:3px;z-index:5}
 .qd-item.ok{border-style:dashed;border-color:var(--mut);background:var(--sup2)}
+.qd-item.ok[data-cor]{border-color:var(--qc);background:var(--sup2);color:var(--txt)}
 .qd-item.ok .qd-txt{text-decoration:line-through;color:var(--mut)}
 .qd-txt{display:block;font-weight:700;line-height:1.2;overflow-wrap:break-word;pointer-events:none;max-height:100%;overflow:hidden}
 .qd-txt.vazio{font-weight:500;font-style:italic;color:var(--mut)}
@@ -466,6 +480,9 @@ button.sync.erro{cursor:pointer;text-decoration:underline;text-underline-offset:
   #qd-status{flex-basis:100%}
   .qd-barra{gap:6px}
   .qd-barra input{flex-basis:100%}
+  .qd-cores{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:8px}
+  .qd-cor{width:38px;height:38px}
+  #qd-corNome{min-width:0}
   .qd-barra .btn{flex:1 1 auto;justify-content:center;padding:9px 8px;font-size:13px}
   #qd-area{height:52vh;min-height:300px}
 }
@@ -645,7 +662,8 @@ body.privado .protegido:not(.revelado) :is(#qd-area,#qd-barra){filter:blur(6px);
           <button class="btn btn-sec" data-qd id="qd-maior" type="button" disabled>+ Maior</button>
           <button class="btn btn-sec" data-qd id="qd-forma" type="button" disabled>Trocar forma</button>
           <button class="btn btn-sec" data-qd id="qd-ok" type="button" disabled>✓ Feito</button>
-          <button class="btn btn-sec" data-qd id="qd-excluir" type="button" disabled>× Excluir</button></div>
+          <button class="btn btn-sec" data-qd id="qd-excluir" type="button" disabled>× Excluir</button>
+          <span class="qd-cores" id="qd-cores" role="group" aria-label="Cor da forma"></span></div>
         <div id="qd-area"><div id="qd-folga"></div><div id="qd-tela"></div><div id="qd-vazio">Nenhuma ação no quadro. Use “+ Círculo” ou “+ Retângulo”.</div></div>
       </div></div>
     </section>
@@ -701,9 +719,9 @@ body.privado .protegido:not(.revelado) :is(#qd-area,#qd-barra){filter:blur(6px);
  * ============================================================
  *  AGENDA — Backend (Google Apps Script + Google Sheets)
  * ============================================================
- *  VERSÃO DO SERVIDOR: 2.1 (30/12/2026)
+ *  VERSÃO DO SERVIDOR: 2.2 (31/12/2026)
  *  Para conferir qual versão está publicada, abra a URL /exec no navegador:
- *  tem que aparecer "versao":"2.1".
+ *  tem que aparecer "versao":"2.2".
  *
  *  COMO ATUALIZAR (planilha já em uso)
  *  1. Apague todo o conteúdo do Apps Script, cole ESTE arquivo inteiro e salve (Ctrl+S).
@@ -736,9 +754,9 @@ body.privado .protegido:not(.revelado) :is(#qd-area,#qd-barra){filter:blur(6px);
  * ============================================================
  */
 
-const VERSAO_API = '2.1';
-const API_NUM = 3; // o app compara este número para saber se o servidor está atualizado
-const ESTRUTURA = '3'; // aumente quando mudar as colunas: as abas são conferidas uma vez
+const VERSAO_API = '2.2';
+const API_NUM = 4; // o app compara este número para saber se o servidor está atualizado
+const ESTRUTURA = '4'; // aumente quando mudar as colunas: as abas são conferidas uma vez
 const TZ = 'America/Sao_Paulo';
 const ABA_T = 'Tarefas';
 const ABA_C = 'Categorias';
@@ -750,7 +768,8 @@ const COL_C = ['id', 'nome', 'ordem', 'criadoEm'];
 const COL_CFG = ['chave', 'valor'];
 const COL_R = ['id', 'titulo', 'descricao', 'categoriaId', 'prioritaria', 'destaque', 'tipo', 'diaSemana', 'diaMes', 'ativo', 'criadoEm', 'ultimaGeracao'];
 // Quadro de ações: uma linha por forma. forma: c = círculo, r = retângulo; o tamanho indica a relevância
-const COL_Q = ['id', 'texto', 'forma', 'x', 'y', 'largura', 'altura', 'feito', 'criadoEm', 'atualizadoEm'];
+const COL_Q = ['id', 'texto', 'forma', 'x', 'y', 'largura', 'altura', 'feito', 'criadoEm', 'atualizadoEm', 'cor'];
+const CORES_Q = ['azul', 'celeste', 'amarelo', 'vermelho', 'grafite']; // vazio = sem cor
 const CFG_PERMITIDAS = ['tema', 'privado', 'estilo', 'fonte', 'escuro', 'abasOcultas'];
 const RE_ID = /^[A-Za-z0-9_-]{4,40}$/;
 const GATILHO_RECORRENCIAS = 'lancarRecorrenciasDoDia';
@@ -1176,11 +1195,12 @@ function formaOut_(o) {
   const larg = lim(o.largura, 64, 640, 190);
   return { id: String(o.id), texto: String(o.texto || '').slice(0, 160), forma: forma, x: lim(o.x, 0, 6000, 16), y: lim(o.y, 0, 6000, 16),
     largura: larg, altura: forma === 'c' ? larg : lim(o.altura, 64, 640, 96), feito: bool_(o.feito),
+    cor: CORES_Q.indexOf(String(o.cor)) >= 0 ? String(o.cor) : '',
     criadoEm: String(o.criadoEm || ''), atualizadoEm: String(o.atualizadoEm || '') };
 }
 
 function formaRow_(f) {
-  return [f.id, f.texto, f.forma, String(f.x), String(f.y), String(f.largura), String(f.altura), f.feito ? 'SIM' : 'NÃO', f.criadoEm, f.atualizadoEm];
+  return [f.id, f.texto, f.forma, String(f.x), String(f.y), String(f.largura), String(f.altura), f.feito ? 'SIM' : 'NÃO', f.criadoEm, f.atualizadoEm, f.cor];
 }
 
 /* Cria a forma ou altera a que já existe (mesmo id). Mexe só na linha dela. */
@@ -1482,9 +1502,11 @@ function json_(o) {
    V1.19 (30/12/2026): Quadro de ações, que veio do CGG (lá fica só para consulta). App no padrão dos
    outros: aba Config. (aparência, letra, abas visíveis, senha, backup, Excel, URL e Apps Script), A− e A+
    no topo, régua de escurecer, botão Sair e ESC duas vezes, filtros com quantidade. Requer o Code.gs 2.1.
+   V1.20 (31/12/2026): cores nas formas do Quadro de ações — azul, azul-claro, amarelo, vermelho e
+   grafite, ou sem cor. Requer o Code.gs 2.2 (coluna "cor" na aba Quadro).
    ============================================================ */
-const VERSAO = 'V1.19';
-const VERSAO_DATA = '30/12/2026';
+const VERSAO = 'V1.20';
+const VERSAO_DATA = '31/12/2026';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
 /* URL do Apps Script: GRAVADA AQUI NO CÓDIGO (API_URL_FIXA). É o único lugar
@@ -1504,7 +1526,7 @@ const PRIO = '__prio';
 const TODAS = '__todas'; /* aba que reúne todas as tarefas, de todas as categorias */
 let SENHA = null;
 const QUADRO = '__quadro', CFG = '__cfg';
-const API_MINIMA = 3; /* versão do Code.gs que este app espera */
+const API_MINIMA = 4; /* versão do Code.gs que este app espera */
 const S = { api: 0, versaoSrv: '', exigeSenha: true, categorias: [], tarefas: [], recorrencias: [], config: {}, aba: PRIO, filtro: 'fazer', busca: '', verConcluidas: false, privado: false, abertas: new Set() };
 const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
@@ -2394,8 +2416,8 @@ $('#btnExcel').onclick = async () => {
     const aba = (nome, cols, larg, linhas) => { const w = XLSX.utils.aoa_to_sheet([cols, ...linhas]); w['!cols'] = larg.map(wch => ({ wch })); XLSX.utils.book_append_sheet(wb, w, nome); };
     aba('Tarefas', ['Tarefa', 'Detalhes', 'Categoria', 'Prioritária', 'Destaque', 'Situação', 'Lançada em', 'Concluída em'], [50, 40, 16, 11, 11, 12, 17, 17],
       S.tarefas.map(t => [t.titulo, t.descricao, nomeCat(t.categoriaId), sn(t.prioritaria), sn(t.destaque), t.concluida ? 'Concluída' : 'A fazer', br(t.criadoEm), br(t.concluidoEm)]));
-    aba('Quadro', ['Ordem', 'Ação', 'Situação', 'Forma'], [8, 60, 12, 12],
-      qd.itens.slice().sort((a, b) => b.w * b.h - a.w * a.h).map((i, n) => [n + 1, i.t || '(sem texto)', i.ok ? 'Feito' : 'A fazer', i.f === 'c' ? 'Círculo' : 'Retângulo']));
+    aba('Quadro', ['Ordem', 'Ação', 'Situação', 'Forma', 'Cor'], [8, 60, 12, 12, 12],
+      qd.itens.slice().sort((a, b) => b.w * b.h - a.w * a.h).map((i, n) => [n + 1, i.t || '(sem texto)', i.ok ? 'Feito' : 'A fazer', i.f === 'c' ? 'Círculo' : 'Retângulo', qdCorNome(i.cor)]));
     XLSX.writeFile(wb, `agenda-${agoraLocal().slice(0, 10)}.xlsx`);
   } catch (e) { toast(e.message, 'erro'); }
 };
@@ -2434,11 +2456,20 @@ async function qdPendente() {
 const QD_MIN = 64, QD_MAX = 640;
 const qd = { itens: [], sel: null, mudou: new Set(), saiu: new Set(), timer: null, salvando: false, falhou: false, arrasto: null, tudo: false, escala: 1 };
 const g = id => document.getElementById(id);
+/* Cartela do quadro. Sem verde (ele se confunde com o vermelho); cada cor tem nome e claridade própria. */
+const QD_CORES = [['', 'Sem cor'], ['azul', 'Azul'], ['celeste', 'Azul-claro'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'], ['grafite', 'Grafite']];
+const qdCorNome = c => (QD_CORES.find(x => x[0] === (c || '')) || QD_CORES[0])[1];
+g('qd-cores').innerHTML = 'Cor ' + QD_CORES.map(([c, n]) => `<button class="qd-cor" type="button" data-qd data-c="${c}"${c ? ` data-cor="${c}"` : ''} title="${n}" aria-label="${n}" aria-pressed="false" disabled></button>`).join('') + '<span id="qd-corNome"></span>';
+g('qd-cores').onclick = e => {
+  const b = e.target.closest('.qd-cor'), it = qdItem(); if (!b || !it || (it.cor || '') === b.dataset.c) return;
+  if (S.api < 4) { toast('Para salvar as cores, publique antes o Code.gs novo no Apps Script.', 'erro'); return; }
+  it.cor = b.dataset.c; qdMudou(it.id);
+};
 const qdSujo = () => qd.mudou.size + qd.saiu.size > 0;
 const qdItem = () => qd.itens.find(i => i.id === qd.sel);
 const qdLim = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)));
-const qdDoServidor = f => ({ id: f.id, f: f.forma, x: f.x, y: f.y, w: f.largura, h: f.altura, t: f.texto, ok: f.feito });
-const qdParaServidor = i => ({ id: i.id, texto: i.t, forma: i.f, x: i.x, y: i.y, largura: i.w, altura: i.h, feito: i.ok });
+const qdDoServidor = f => ({ id: f.id, f: f.forma, x: f.x, y: f.y, w: f.largura, h: f.altura, t: f.texto, ok: f.feito, cor: f.cor || '' });
+const qdParaServidor = i => ({ id: i.id, texto: i.t, forma: i.f, x: i.x, y: i.y, largura: i.w, altura: i.h, feito: i.ok, cor: i.cor || '' });
 
 function qdCarregar(lista) {
   clearTimeout(qd.timer);
@@ -2489,23 +2520,24 @@ function qdDesenhar() {
   qdMedidas(); qdBarra(); qdStatus();
 }
 function qdPintar(el, it){
+    if (it.cor) el.dataset.cor = it.cor; else delete el.dataset.cor;
     el.className = `qd-item ${it.f}${it.ok ? ' ok' : ''}${it.id === qd.sel ? ' sel' : ''}`;
     el.style.left = it.x + 'px'; el.style.top = it.y + 'px'; el.style.width = it.w + 'px'; el.style.height = it.h + 'px';
-    el.setAttribute('aria-label', `${it.f === 'c' ? 'Círculo' : 'Retângulo'}: ${it.t || 'sem texto'}${it.ok ? ' (feito)' : ''}`);
+    el.setAttribute('aria-label', `${it.f === 'c' ? 'Círculo' : 'Retângulo'}: ${it.t || 'sem texto'}${it.cor ? ', ' + qdCorNome(it.cor).toLowerCase() : ''}${it.ok ? ' (feito)' : ''}`);
     qdAjustarLetra(el, it);
 }
 // A letra cresce e diminui junto com a forma, até caber inteira
 function qdAjustarLetra(el, it){
     const sp = el.firstElementChild, txt = it.t ? (it.ok ? '✓ ' : '') + it.t : 'escreva a ação';
     if (!el.offsetWidth) return;                                   // aba oculta: mede ao abrir
-    const chave = `${it.f}|${it.w}|${it.h}|${txt}`;
+    const chave = `${S.config.estilo}|${it.f}|${it.w}|${it.h}|${txt}`;
     if (el._qd === chave) return;
     el._qd = chave;
     sp.textContent = txt; sp.classList.toggle('vazio', !it.t);
-    const lw = it.f === 'c' ? it.w * .72 : it.w - 20, lh = it.f === 'c' ? it.h * .66 : it.h - 14;
+    const lw = Math.floor(it.f === 'c' ? it.w * .72 : it.w - 20), lh = it.f === 'c' ? it.h * .66 : it.h - 14;
     sp.style.width = lw + 'px'; sp.style.maxHeight = 'none'; sp.style.overflowWrap = 'normal';
     let f = Math.round(Math.max(13, Math.min(38, Math.min(it.w, it.h * 1.4) / 5)));
-    for (; f > 9; f--) { sp.style.fontSize = f + 'px'; if (sp.offsetHeight <= lh && sp.scrollWidth <= Math.ceil(lw) + 1) break; }
+    for (; f > 9; f--) { sp.style.fontSize = f + 'px'; if (sp.offsetHeight <= lh && sp.scrollWidth <= lw) break; }
     sp.style.fontSize = f + 'px'; sp.style.overflowWrap = 'anywhere'; sp.style.maxHeight = lh + 'px';
     el.title = it.t;
 }
@@ -2524,6 +2556,8 @@ function qdMedidas(){
 function qdBarra() {
   const it = qdItem(), inp = g('qd-texto');
   document.querySelectorAll('#qd-barra [data-qd]').forEach(b => b.disabled = !it);
+  document.querySelectorAll('.qd-cor').forEach(b => { const s = !!it && (it.cor || '') === b.dataset.c; b.setAttribute('aria-pressed', String(s)); b.textContent = s ? '✓' : ''; });
+  g('qd-corNome').textContent = it ? qdCorNome(it.cor) : '';
   inp.disabled = !it;
   if (!it) inp.value = ''; else if (inp.value !== it.t) inp.value = it.t;
   inp.placeholder = it ? 'O que precisa ser feito?' : 'Crie ou toque em uma forma para escrever';
@@ -2543,7 +2577,7 @@ function qdLugar(w, h){
 }
 function qdNovo(f) {
   const w = f === 'c' ? 140 : 190, h = f === 'c' ? 140 : 96, p = qdLugar(w, h);
-  const it = { id: novoId('q'), f, x: p.x, y: p.y, w, h, t: '', ok: false };
+  const it = { id: novoId('q'), f, x: p.x, y: p.y, w, h, t: '', ok: false, cor: '' };
   qd.itens.push(it); qd.sel = it.id; qdMudou(it.id);
   const a = g('qd-area'), e = qd.escala;
   if ((it.y + h) * e > a.scrollTop + a.clientHeight) a.scrollTop = (it.y + h) * e - a.clientHeight + 20;
