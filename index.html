@@ -322,7 +322,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .fonte-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fonte-cfg strong{min-width:48px;text-align:center}
 @media (max-width:680px){
-  input,select,textarea{font-size:16px}
+  input,select,textarea{font-size:var(--letra-campo,16px)}
   .card{min-height:48px;gap:6px}
   .prio-chk,.destaque-chk{padding:10px 6px}
   .estrela .ic{width:21px;height:21px}
@@ -1504,9 +1504,11 @@ function json_(o) {
    no topo, régua de escurecer, botão Sair e ESC duas vezes, filtros com quantidade. Requer o Code.gs 2.1.
    V1.20 (31/12/2026): cores nas formas do Quadro de ações — azul, azul-claro, amarelo, vermelho e
    grafite, ou sem cor. Requer o Code.gs 2.2 (coluna "cor" na aba Quadro).
+   V1.21 (01/01/2027): no celular, fechar dois dedos reduz o app (até 50%) e abrir volta. O celular guarda
+   o tamanho dele separado do computador. A− agora também vai até 50%. Só HTML.
    ============================================================ */
-const VERSAO = 'V1.20';
-const VERSAO_DATA = '31/12/2026';
+const VERSAO = 'V1.21';
+const VERSAO_DATA = '01/01/2027';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
 /* URL do Apps Script: GRAVADA AQUI NO CÓDIGO (API_URL_FIXA). É o único lugar
@@ -1777,7 +1779,7 @@ function aplicarCarga(d) {
   S.exigeSenha = d.exigeSenha !== false; // servidor antigo (sem o campo) = exige
   $('#btnBloquear').hidden = !S.exigeSenha;
   aplicarEstilo(S.config.estilo, false);
-  aplicarFonte(S.config.fonte);
+  aplicarFonte(lerFonte());
   aplicarTema(S.config.tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   S.privado = S.config.privado === '1';
   aplicarPrivado();
@@ -2355,27 +2357,73 @@ function renderEstilos() {
 $('#btnEstilo').onclick = proximoEstilo;
 
 /* Tamanho da letra (como no Controle de Gastos): aumenta/diminui tudo junto; salvo no Sheets. */
-const FONTE_NIVEIS = [80, 90, 100, 110, 120, 130, 140, 150];
+const FONTE_NIVEIS = [50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150];
+/* O celular tem o tamanho dele, separado do computador. Os dois ficam na planilha, juntos: "computador;celular". */
+const NO_CELULAR = matchMedia('(hover:none) and (pointer:coarse)').matches;
+const NO_IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const nivelFonte = v => FONTE_NIVEIS.includes(Number(v)) ? Number(v) : 100;
+function lerFonte() { const [pc, cel] = String(S.config.fonte || '').split(';'); return nivelFonte(NO_CELULAR && cel ? cel : pc); }
+function pintarZoom(z) {
+  const h = document.documentElement;
+  h.style.zoom = z === 1 ? '' : String(z);
+  // iPhone: campo com menos de 16px reais dá zoom sozinho ao tocar
+  h.style.setProperty('--letra-campo', NO_IPHONE && z < 1 ? (16 / z) + 'px' : '16px');
+}
 function aplicarFonte(v) {
-  v = FONTE_NIVEIS.includes(Number(v)) ? Number(v) : 100;
-  document.documentElement.style.zoom = v === 100 ? '' : String(v / 100);
-  S.config.fonte = String(v);
+  v = nivelFonte(v);
+  pintarZoom(v / 100);
+  const [pc, cel] = String(S.config.fonte || '').split(';');
+  S.config.fonte = NO_CELULAR ? nivelFonte(pc) + ';' + v : v + (cel ? ';' + cel : '');
   $('#fonteAtual').textContent = v + '%';
   const k = FONTE_NIVEIS.indexOf(v);
   $('#btnFonteMenos').disabled = $('#btnMenos').disabled = k <= 0; $('#btnFonteMais').disabled = $('#btnMais').disabled = k >= FONTE_NIVEIS.length - 1;
   return v;
 }
+function gravarFonte(v) { aplicarFonte(v); if (!$('#secQuadro').hidden) qdDesenhar(); salvarConfig('fonte', S.config.fonte); }
 function mudarFonte(dir) {
-  const atual = Number(S.config.fonte) || 100;
   let v = 100;
-  if (dir) { const k = FONTE_NIVEIS.indexOf(atual) + dir; if (k < 0 || k >= FONTE_NIVEIS.length) return; v = FONTE_NIVEIS[k]; }
-  aplicarFonte(v);
-  salvarConfig('fonte', String(v));
+  if (dir) { const k = FONTE_NIVEIS.indexOf(lerFonte()) + dir; if (k < 0 || k >= FONTE_NIVEIS.length) return; v = FONTE_NIVEIS[k]; }
+  gravarFonte(v);
 }
+
+/* Dois dedos no celular: fechar os dedos reduz o app (até 50%) e abrir volta. O navegador não deixa reduzir abaixo do
+   tamanho normal, então aqui o próprio app diminui. Para ampliar acima do normal, vale o zoom do navegador. */
+(function () {
+  let p = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const cabe = () => !$('#app').hidden && (!window.visualViewport || visualViewport.scale < 1.02);
+  document.addEventListener('touchstart', e => {
+    p = e.touches.length === 2 && cabe() ? { d: dist(e.touches), z0: lerFonte() / 100, z: 0, meu: null } : null;
+    if (p) qdSoltar();
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', e => {
+    if (!p || e.touches.length !== 2) return;
+    const r = dist(e.touches) / p.d;
+    if (p.meu === null) {
+      if (Math.abs(r - 1) < .01) { if (e.cancelable) e.preventDefault(); return; }
+      p.meu = r < 1 || p.z0 < 1;                     // abrir os dedos no tamanho normal: zoom do navegador
+    }
+    if (!p.meu) return;
+    if (e.cancelable) e.preventDefault();
+    const z = Math.min(Math.max(p.z0, 1), Math.max(.5, p.z0 * r));
+    if (Math.abs(z - p.z) < .01) return;
+    const y = scrollY, antes = p.z || p.z0; p.z = z;
+    pintarZoom(z); scrollTo(0, y * z / antes);
+    $('#fonteAtual').textContent = Math.round(z * 100) + '%';
+  }, { passive: false, capture: true });
+  const fim = e => {
+    if (!p || e.touches.length > 1) return;
+    const z = p.meu && p.z, z0 = p.z0; p = null;
+    if (!z) return;
+    const v = nivelFonte(Math.round(z * 10) * 10);
+    if (v === Math.round(z0 * 100)) aplicarFonte(v); else { gravarFonte(v); toast('Tamanho: ' + v + '%'); }
+  };
+  document.addEventListener('touchend', fim, true); document.addEventListener('touchcancel', fim, true);
+})();
 
 /* ---------------- Aba Config. ---------------- */
 function renderConfig() {
-  renderEstilos(); aplicarFonte(S.config.fonte);
+  renderEstilos(); aplicarFonte(lerFonte());
   const oc = abasOcultas();
   $('#cfgAbas').innerHTML = [[PRIO, 'Prioritárias'], ...S.categorias.map(c => [c.id, c.nome]), [QUADRO, 'Quadro']]
     .map(([id, n]) => `<label class="cfg-aba"><input type="checkbox" value="${esc(id)}" ${oc.includes(id) ? '' : 'checked'}>${esc(n)}</label>`).join('');
@@ -2479,6 +2527,8 @@ function qdStatus() {
   g('qd-status').textContent = qd.salvando ? 'salvando…' : qd.falhou ? '● NÃO SALVO' : qdSujo() ? '● alterações não salvas' : qd.itens.length ? '✓ salvo' : '';
   g('qd-tentar').hidden = !qd.falhou || qd.salvando;
 }
+/* Segundo dedo na tela: desfaz o arraste que tinha começado, para a forma não sair do lugar */
+function qdSoltar() { const a = qd.arrasto; if (!a) return; Object.assign(a.it, { x: a.o.x, y: a.o.y, w: a.o.w, h: a.o.h }); qd.arrasto = null; qdDesenhar(); }
 function qdMudou(id) { qd.mudou.add(id); qd.falhou = false; qdDesenhar(); qdAgendar(); }
 function qdAgendar() { clearTimeout(qd.timer); qd.timer = setTimeout(qdSalvar, 1200); }
 async function qdSalvar() {
