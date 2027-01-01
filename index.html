@@ -319,6 +319,9 @@ main.conteudo{padding-top:12px}
 /* ══ CELULAR (V1.17): zoom com dois dedos liberado, alvos de toque maiores,
    campos com 16px (o iPhone não dá zoom sozinho ao tocar no campo). ══ */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+html.dois-dedos{touch-action:pan-x pan-y}
+#placaZoom{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:90;padding:10px 20px;border-radius:12px;background:rgba(20,25,35,.85);color:#fff;font-size:24px;font-weight:800;pointer-events:none}
+#placaZoom[hidden]{display:none}
 .fonte-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fonte-cfg strong{min-width:48px;text-align:center}
 @media (max-width:680px){
@@ -1506,8 +1509,10 @@ function json_(o) {
    grafite, ou sem cor. Requer o Code.gs 2.2 (coluna "cor" na aba Quadro).
    V1.21 (01/01/2027): no celular, fechar dois dedos reduz o app (até 50%) e abrir volta. O celular guarda
    o tamanho dele separado do computador. A− agora também vai até 50%. Só HTML.
+   V1.22 (01/01/2027): o gesto de dois dedos foi refeito para funcionar também no iPhone: o app assume o gesto
+   desde o primeiro toque e mostra a porcentagem no meio da tela (50% a 150%). Só HTML.
    ============================================================ */
-const VERSAO = 'V1.21';
+const VERSAO = 'V1.22';
 const VERSAO_DATA = '01/01/2027';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
@@ -2386,39 +2391,54 @@ function mudarFonte(dir) {
   gravarFonte(v);
 }
 
-/* Dois dedos no celular: fechar os dedos reduz o app (até 50%) e abrir volta. O navegador não deixa reduzir abaixo do
-   tamanho normal, então aqui o próprio app diminui. Para ampliar acima do normal, vale o zoom do navegador. */
+/* Dois dedos no celular: fechar reduz o app (até 50%) e abrir aumenta (até 150%). Quem cuida do gesto é o app, não o
+   navegador: o Safari do iPhone e o Chrome não reduzem abaixo do tamanho normal e, se pegam o gesto primeiro, o app não
+   recebe nada. Por isso ele é assumido já no primeiro toque (touchstart + gesturestart do iPhone + touch-action).
+   Se a tela estiver ampliada pelo próprio navegador, o gesto fica com ele, para dar para desfazer. */
 (function () {
-  let p = null;
+  const raiz = document.documentElement;
+  let p = null, placa = null, tira;
+  const ampliada = () => !!window.visualViewport && visualViewport.scale > 1.05;
+  const meu = () => !$('#app').hidden && !ampliada();
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  const cabe = () => !$('#app').hidden && (!window.visualViewport || visualViewport.scale < 1.02);
-  document.addEventListener('touchstart', e => {
-    p = e.touches.length === 2 && cabe() ? { d: dist(e.touches), z0: lerFonte() / 100, z: 0, meu: null } : null;
-    if (p) qdSoltar();
-  }, { passive: true, capture: true });
-  document.addEventListener('touchmove', e => {
-    if (!p || e.touches.length !== 2) return;
-    const r = dist(e.touches) / p.d;
-    if (p.meu === null) {
-      if (Math.abs(r - 1) < .01) { if (e.cancelable) e.preventDefault(); return; }
-      p.meu = r < 1 || p.z0 < 1;                     // abrir os dedos no tamanho normal: zoom do navegador
-    }
-    if (!p.meu) return;
-    if (e.cancelable) e.preventDefault();
-    const z = Math.min(Math.max(p.z0, 1), Math.max(.5, p.z0 * r));
-    if (Math.abs(z - p.z) < .01) return;
-    const y = scrollY, antes = p.z || p.z0; p.z = z;
-    pintarZoom(z); scrollTo(0, y * z / antes);
-    $('#fonteAtual').textContent = Math.round(z * 100) + '%';
-  }, { passive: false, capture: true });
-  const fim = e => {
-    if (!p || e.touches.length > 1) return;
-    const z = p.meu && p.z, z0 = p.z0; p = null;
-    if (!z) return;
+  const cuidar = () => raiz.classList.toggle('dois-dedos', !ampliada());
+  cuidar(); if (window.visualViewport) visualViewport.addEventListener('resize', cuidar);
+  function mostrar(z) {
+    if (!placa) { placa = document.createElement('div'); placa.id = 'placaZoom'; document.body.appendChild(placa); }
+    placa.textContent = Math.round(z * 100) + '%'; placa.hidden = false; placa.style.zoom = 1 / z;
+    clearTimeout(tira); tira = setTimeout(() => { placa.hidden = true; }, 1200);
+  }
+  function comecar(d) { p = { d: d || 1, z0: lerFonte() / 100, z: lerFonte() / 100 }; qdSoltar(); mostrar(p.z); }
+  function mudar(r) {
+    const z = Math.round(Math.min(1.5, Math.max(.5, p.z0 * r)) * 100) / 100;
+    if (z === p.z) return;
+    const y = scrollY, antes = p.z; p.z = z;
+    pintarZoom(z); scrollTo(0, y * z / antes); mostrar(z);
+  }
+  function terminar() {
+    const { z, z0 } = p; p = null;
     const v = nivelFonte(Math.round(z * 10) * 10);
-    if (v === Math.round(z0 * 100)) aplicarFonte(v); else { gravarFonte(v); toast('Tamanho: ' + v + '%'); }
-  };
-  document.addEventListener('touchend', fim, true); document.addEventListener('touchcancel', fim, true);
+    if (v === Math.round(z0 * 100)) aplicarFonte(v); else gravarFonte(v);
+    mostrar(v / 100);
+  }
+  const op = { passive: false, capture: true };
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || !meu()) return;
+    if (e.cancelable) e.preventDefault();
+    if (!p) comecar(dist(e.touches)); else { p.d = dist(e.touches); p.z0 = p.z; }
+  }, op);
+  document.addEventListener('touchmove', e => {
+    if (!p || e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    mudar(dist(e.touches) / p.d);
+  }, op);
+  const fim = e => { if (p && e.touches.length < 2) terminar(); };
+  document.addEventListener('touchend', fim, op); document.addEventListener('touchcancel', fim, op);
+  // iPhone e iPad: segura o zoom do Safari; se os toques não chegarem, a escala dele serve
+  let porGesto = false;
+  document.addEventListener('gesturestart', e => { if (!meu()) return; e.preventDefault(); if (!p) { comecar(1); porGesto = true; } }, op);
+  document.addEventListener('gesturechange', e => { if (!p) return; e.preventDefault(); if (porGesto) mudar(e.scale); }, op);
+  document.addEventListener('gestureend', e => { if (p) e.preventDefault(); if (p && porGesto) terminar(); porGesto = false; }, op);
 })();
 
 /* ---------------- Aba Config. ---------------- */
