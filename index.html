@@ -518,6 +518,17 @@ body.privado .protegido:not(.revelado) :is(#qd-area,#qd-barra){filter:blur(6px);
   .filtros button{padding:9px 11px}
   .cfg-bloco .btn{min-height:44px}
 }
+/* ══ Topo compacto (V1.23) ══ */
+@media (min-width:681px){
+  .topo-in{padding:5px 24px}
+  .marca{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+  .marca h1{font-size:17px}
+  .acoes-topo{gap:5px}
+  .topo .btn-ic{height:32px} .topo .btn-ic:not(.txt){width:32px}
+  .aba{padding:5px 9px 4px}
+  main.conteudo{padding-top:10px}
+  .escuro-linha{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -1511,9 +1522,10 @@ function json_(o) {
    o tamanho dele separado do computador. A− agora também vai até 50%. Só HTML.
    V1.22 (01/01/2027): o gesto de dois dedos foi refeito para funcionar também no iPhone: o app assume o gesto
    desde o primeiro toque e mostra a porcentagem no meio da tela (50% a 150%). Só HTML.
+   V1.23 (02/01/2027): topo mais baixo — nome e data na mesma linha, botões e abas menores. Só HTML.
    ============================================================ */
-const VERSAO = 'V1.22';
-const VERSAO_DATA = '01/01/2027';
+const VERSAO = 'V1.23';
+const VERSAO_DATA = '02/01/2027';
 document.querySelectorAll('[data-versao]').forEach(el => { el.textContent = VERSAO; el.title = 'Versão ' + VERSAO + ' — ' + VERSAO_DATA; });
 
 /* URL do Apps Script: GRAVADA AQUI NO CÓDIGO (API_URL_FIXA). É o único lugar
